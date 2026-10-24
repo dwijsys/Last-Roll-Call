@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: last-roll-call
+    runtime: node
+    plan: starter
+    numInstances: 1
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: last-roll-call-db
+          property: connectionString
+databases:
+  - name: last-roll-call-db
+    databaseName: last_roll_call
+    user: rollcall
+    plan: basic-256mb
+    ipAllowList: []

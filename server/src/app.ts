@@ -1,0 +1,71 @@
+import express from 'express';
+import { createServer } from 'node:http';
+import { randomBytes, randomUUID } from 'node:crypto';
+import { resolve } from 'node:path';
+import { Server, type Socket } from 'socket.io';
+import { Game } from './simulation/game.js';
+import { CheckpointStore } from './persistence/store.js';
+import type { Action, Input } from '../../shared/types.js';
+type Room={code:string;game:Game;tokens:Map<string,string>;sockets:Map<string,string>;lastActive:number;saving:boolean};
+type Ack=(r:unknown)=>void;
+export async function createApp(options:{store?:CheckpointStore;staticDir?:string}={}){
+ const store=options.store??new CheckpointStore();await store.init();const app=express(),http=createServer(app);
+ app.disable('x-powered-by');app.use((_req,res,next)=>{res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','same-origin');next();});
+ const io=new Server(http,{maxHttpBufferSize:8192,pingTimeout:20000,pingInterval:10000,cors:process.env.ALLOWED_ORIGIN?{origin:process.env.ALLOWED_ORIGIN}:undefined});
+ const rooms=new Map<string,Room>();let closing=false;
+ app.get('/health',(_req,res)=>res.json({ok:!closing,service:'last-roll-call',rooms:rooms.size}));
+ app.use(express.static(options.staticDir??resolve('dist/client'),{maxAge:'1h'}));
+ app.get('*',(_req,res)=>res.sendFile(resolve(options.staticDir??'dist/client','index.html')));
+ const broadcast=(r:Room)=>io.to(r.code).emit('state',r.game.state);
+ function bind(socket:Socket,room:Room,id:string,token:string,ack:Ack){
+  const old=room.sockets.get(id);if(old&&old!==socket.id){const previous=io.sockets.sockets.get(old);previous?.emit('session-replaced');previous?.disconnect(true);}
+  socket.data.room=room.code;socket.data.player=id;socket.join(room.code);room.sockets.set(id,socket.id);const p=room.game.state.players.find(p=>p.id===id)!;p.connected=true;room.lastActive=Date.now();
+  ack({ok:true,code:room.code,token,playerId:id,world:room.game.world,state:room.game.state});broadcast(room);
+ }
+ io.on('connection',socket=>{
+  let rate=0,windowStart=Date.now();
+  socket.use((_packet,next)=>{if(Date.now()-windowStart>1000){windowStart=Date.now();rate=0;}if(++rate>80){next(new Error('Rate limit exceeded'));return;}next();});
+  const current=()=>rooms.get(socket.data.room);
+  const wrap=(fn:(data:any,ack:Ack)=>Promise<void>|void)=>(data:unknown,ack:unknown)=>{const reply:Ack=typeof ack==='function'?ack as Ack:()=>{};Promise.resolve().then(()=>fn(data,reply)).catch(err=>{console.error('Socket request failed:',err instanceof Error?err.message:'unknown');reply({ok:false,error:'The server could not complete that request. Please try again.'});});};
+  socket.on('create',wrap(async(data,ack)=>{
+   if(socket.data.room){ack({ok:false,error:'Leave your current room first.'});return;}
+   if(rooms.size>=100){ack({ok:false,error:'The campus server is full. Try again shortly.'});return;}
+   const name=cleanName(data?.name);if(!name){ack({ok:false,error:'Enter a name between 1 and 20 characters.'});return;}
+   const checkpoint=data?.checkpoint?await store.load(String(data.checkpoint)):undefined;
+   if(data?.checkpoint&&!checkpoint){ack({ok:false,error:'That checkpoint could not be found or is incompatible.'});return;}
+   if(checkpoint?.complete){ack({ok:false,error:'That campaign is complete. Create a new campaign to explore another seed.'});return;}
+   let code='';do{code=randomBytes(4).toString('hex').slice(0,6).toUpperCase();}while(rooms.has(code));
+   const id=randomUUID(),token=randomBytes(24).toString('hex'),saveCode=randomBytes(12).toString('hex');
+   const game=new Game(checkpoint?.seed??randomBytes(4).readUInt32LE(),id,saveCode,checkpoint??undefined,data?.practice===true);game.addPlayer(id,name);
+   const room:Room={code,game,tokens:new Map([[token,id]]),sockets:new Map(),lastActive:Date.now(),saving:false};rooms.set(code,room);
+   if(game.state.practice){game.state.players[0].ready=true;game.start();}else await store.save(saveCode,game.checkpoint());
+   bind(socket,room,id,token,ack);
+  }));
+  socket.on('join',wrap((data,ack)=>{
+   if(socket.data.room){ack({ok:false,error:'Leave your current room first.'});return;}
+   const code=typeof data?.code==='string'?data.code.toUpperCase().trim():'';const room=rooms.get(code);if(!room||room.game.state.practice){ack({ok:false,error:'Room not found. Check the six-character code.'});return;}
+   if(room.game.state.phase!=='lobby'){ack({ok:false,error:'This campaign is underway. Original players can reconnect with their saved session.'});return;}
+   if(room.game.state.players.length>=4){ack({ok:false,error:'This room already has four students.'});return;}
+   const name=cleanName(data?.name);if(!name){ack({ok:false,error:'Enter a name between 1 and 20 characters.'});return;}
+   const id=randomUUID(),token=randomBytes(24).toString('hex');room.game.addPlayer(id,name);room.tokens.set(token,id);bind(socket,room,id,token,ack);
+  }));
+  socket.on('resume',wrap((data,ack)=>{const room=rooms.get(data?.code),id=room?.tokens.get(data?.token);if(!room||!id){ack({ok:false,error:'The live room has expired or the server restarted. Use Continue Campaign with your saved checkpoint to open a new lobby.'});return;}bind(socket,room,id,data.token,ack);}));
+  socket.on('ready',wrap((data,ack)=>{const r=current(),p=r?.game.state.players.find(p=>p.id===socket.data.player);if(!r||!p||r.game.state.phase!=='lobby')return; p.ready=data===true;ack({ok:true});broadcast(r);}));
+  socket.on('start',wrap((_data,ack)=>{const r=current();if(!r||r.game.state.host!==socket.data.player){ack({ok:false,error:'Only the host can start the campaign.'});return;}const ok=r.game.start();ack({ok,error:ok?undefined:'All four students must be connected and ready.'});broadcast(r);}));
+  socket.on('input',(data:Input)=>{const r=current();if(r&&data&&typeof data==='object')r.game.setInput(socket.data.player,data);});
+  socket.on('action',wrap((data,ack)=>{const r=current();if(!r||!data||typeof data!=='object'||!['interact','hide','use','drop','solve','hint','decision'].includes(data.kind)){ack({ok:false,error:'Invalid interaction.'});return;}if(data.answer&&(!Array.isArray(data.answer)||data.answer.length>12||data.answer.some((s:unknown)=>typeof s!=='string'||s.length>120))){ack({ok:false,error:'Invalid answer.'});return;}const result=r.game.action(socket.data.player,data as Action);ack({...result,state:r.game.state});broadcast(r);}));
+  socket.on('retry',wrap((_data,ack)=>{const r=current();if(!r||r.game.state.host!==socket.data.player){ack({ok:false,error:'The host can restore the checkpoint.'});return;}ack({ok:r.game.retry()});broadcast(r);}));
+  const depart=(explicit=false)=>{const r=current();if(!r)return;const id=socket.data.player;if(r.sockets.get(id)!==socket.id)return;r.sockets.delete(id);const p=r.game.state.players.find(p=>p.id===id);if(p){p.connected=false;p.ready=false;}r.game.inputs.delete(id);
+   if(explicit&&r.game.state.phase==='lobby'){r.game.state.players=r.game.state.players.filter(p=>p.id!==id);r.game.state.players.forEach((p,i)=>p.slot=i);for(const [token,player]of r.tokens)if(player===id)r.tokens.delete(token);}
+   if(r.game.state.host===id){const next=r.game.state.players.find(p=>p.connected);if(next)r.game.state.host=next.id;}r.lastActive=Date.now();broadcast(r);
+  };
+  socket.on('leave',wrap((_data,ack)=>{depart(true);socket.leave(socket.data.room);socket.data.room=null;socket.data.player=null;ack({ok:true});}));
+  socket.on('disconnect',()=>depart());
+ });
+ const interval=setInterval(()=>{for(const [code,r]of rooms){const active=r.game.state.players.some(p=>p.connected);if(active){r.lastActive=Date.now();r.game.tick(.05);broadcast(r);}else if(Date.now()-r.lastActive>30*60*1000){rooms.delete(code);continue;}
+   if(r.game.dirty&&!r.saving&&!r.game.state.practice){r.saving=true;r.game.dirty=false;store.save(r.game.state.checkpointCode,r.game.checkpoint()).catch(err=>{r.game.dirty=true;console.error('Checkpoint save failed:',err.message);io.to(r.code).emit('notice','Checkpoint storage is unavailable. Keep this room open while the server retries.');}).finally(()=>r.saving=false);}
+  }},50);
+ async function close(){closing=true;clearInterval(interval);for(const r of rooms.values())if(!r.game.state.practice)await store.save(r.game.state.checkpointCode,r.game.checkpoint());await new Promise<void>(done=>io.close(()=>done()));await store.close();}
+ return {app,http,io,rooms,store,close};
+}
+function cleanName(name:unknown){return typeof name==='string'&&name.trim().length>0&&name.trim().length<=20?name.trim().replace(/[<>\x00-\x1f]/g,''):null;}
