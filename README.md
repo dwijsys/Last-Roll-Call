@@ -26,11 +26,10 @@ Open **http://localhost:5173**. Vite proxies Socket.IO to port 3000. A local `.e
 
 ## Play
 
-1. Enter the campus for the skippable introduction, control guide, and optional playable practice. Practice is explicitly a single-player training session with the enemy disabled.
-2. Create a room and share its six-character code. One to three friends can join on the same deployed URL. Local testing can use separate browser profiles or isolated contexts.
-3. At least **two and no more than four real players** mark ready. The host starts once every connected player is ready. There are no substitute bots in the game workflow.
-4. Find the map immediately northwest of your arrival point. Read paper records, share discoveries automatically through the journal, and use the terminals to reconstruct events.
-5. Gather supplies, manage stamina and light, hide in cabinets after escaping sight, and release captured teammates at hostel reception. All active players captured triggers a checkpoint retry.
+1. From the main menu, choose **Create / Join Room**. Create a room and share its six-character code, or enter a friend's code. One to three friends can join on the same deployed URL. Local testing can use separate browser profiles or isolated contexts.
+2. Review the story, objective, and device controls in the lobby. At least **two and no more than four real players** mark Ready. The host starts once every connected player is ready. There are no substitute bots or practice sessions.
+3. Follow the live **Next Step** objective and subtle direction marker. Inspect highlighted evidence and share discoveries automatically through the journal; then use terminals to make your own deductions.
+4. Gather supplies, manage stamina and light, hide in cabinets after escaping sight, and release captured teammates at hostel reception. All active players captured triggers a checkpoint retry.
 
 Localhost is reachable only on this computer. A phone on the same LAN can use your computer's LAN IP and port 3000 if Windows Firewall permits it. Friends on different networks need the deployed HTTPS URL; no localhost address is embedded in the production client.
 

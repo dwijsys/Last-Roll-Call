@@ -66,7 +66,7 @@ export class VoiceChat {
   this.closeMedia();this.error='';this.setStatus('idle');
  }
 
- toggleMute(){this.muted=!this.muted;for(const track of this.stream?.getAudioTracks()??[])track.enabled=!this.muted;this.publish();}
+ toggleMute(){this.muted=!this.muted;for(const track of this.stream?.getAudioTracks()??[])track.enabled=!this.muted;if(this.status==='connected'&&this.socket.connected)this.socket.timeout(5000).emit('voice:status',{muted:this.muted},(error:Error|null,response:{ok:boolean;error?:string})=>{if(error||!response?.ok)this.reportError(response?.error??'Microphone status could not be synchronized.');});this.publish();}
  toggleDeafen(){this.deafened=!this.deafened;for(const peer of this.peers.values())if(peer.audio)peer.audio.muted=this.deafened;this.publish();}
  get view():VoiceView{return{status:this.status,muted:this.muted,deafened:this.deafened,peers:[...this.peers.keys()],connectedPeers:[...this.peers.values()].filter(peer=>peer.connection.connectionState==='connected').length,speaking:new Set(this.speaking),error:this.error};}
 
@@ -79,7 +79,7 @@ export class VoiceChat {
  }
 
  private requestJoin():Promise<VoiceJoinResponse>{
-  return new Promise((resolve,reject)=>this.socket.timeout(10000).emit('voice:join',{},(error:Error|null,response:VoiceJoinResponse)=>error?reject(new Error('The campus server did not respond to the voice request.')):resolve(response)));
+  return new Promise((resolve,reject)=>this.socket.timeout(10000).emit('voice:join',{muted:this.muted},(error:Error|null,response:VoiceJoinResponse)=>error?reject(new Error('The campus server did not respond to the voice request.')):resolve(response)));
  }
 
  private sendSignal(to:string,payload:Omit<Signal,'from'>){

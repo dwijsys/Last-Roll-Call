@@ -12,7 +12,7 @@ The production build was served locally on an isolated port and exercised with t
 - Automated tests: 17 tests passed. They cover connected maps for 30 seeds; deterministic variation; normalized, accelerating movement and collision; valid clue/dependency definitions; 2–4 player start gates and final plates; five-chapter progression to victory; wrong, remote, and duplicate submissions; capture, rescue, defeat and retry; hiding and inventory; enemy vision and search transitions; visibility/pathfinding; persistence across local store restarts; and real Socket.IO room/ready/reconnect/host-transfer/recovery and voice signaling workflows. Multiplayer integration confirms 2–5 state snapshots over 350 ms (approximately 10 Hz) while the server continues to simulate at 20 Hz.
 - Browser QA: the production build was served locally. Four isolated Chromium clients completed room creation/joining, ready gating, campaign start, keyboard movement, map discovery, evidence reading, first terminal deduction, and session recovery after reload. A separate four-client run established actual WebRTC peer connections using fake microphone devices and localhost permissions; mute/deafen controls and peer cleanup after disconnect passed.
 - Desktop browser runtime: no JavaScript errors in the completed browser suite.
-- Mobile emulation: 844 × 390 landscape touch viewport loaded practice with dedicated touch controls and no `kbd` prompts; High, Medium, and Low profiles were selected and persisted while the scene was live. A 390 × 844 viewport displayed the rotate prompt.
+- Historical mobile emulation: an 844 × 390 landscape touch viewport loaded the then-existing practice scene with dedicated touch controls and no `kbd` prompts; High, Medium, and Low profiles were selected and persisted while the scene was live. A 390 × 844 viewport displayed the rotate prompt. Current touch-campaign flow is verified below.
 - Production HTTP: `/health` returned `ok: true`; `/` returned HTTP 200. Static assets and SPA fallback are integration-tested.
 - Socket.IO local loopback acknowledgements: 17 samples; median 2.04 ms and p95 14.37 ms in the latest test run. This measures local client/server acknowledgement round trips, not internet latency.
 
@@ -46,3 +46,15 @@ This is **not** a full four-human end-to-end playthrough. Actual pacing, readabi
 - A full campaign human usability/accessibility pass, independent security audit, and production soak test.
 
 To reproduce: build, run `npm test`, start the production server, then run `npm run test:browser`. The browser suite requires installed Chrome; override `CHROME_PATH` when necessary.
+
+## Multiplayer guidance and voice-control verification
+
+The updated production build was served locally on port 3173 and exercised with the browser suite:
+
+- TypeScript client/server checks and production build passed; all 18 automated tests passed, including a new Socket.IO check that microphone mute state is authoritative, broadcasts to peers, rejects invalid status, and resets on voice leave.
+- Four browser clients joined a room, enabled WebRTC voice with fake microphones, synchronized MIC ON/OFF in the lobby and during gameplay, and confirmed voice-mesh cleanup after a peer disconnected.
+- The test confirmed the lobby story/objective/controls briefing, Ready flow, first gameplay Next Step guidance, and microphone controls remaining visible through the match.
+- A two-player room was created and started with one touch client and one desktop client. The touch client displayed move controls and live guidance, without keyboard prompts. The flow no longer routes through a practice/tutorial screen.
+- Browser run completed with no console/page errors. Short frame sample: desktop averaged 16.95 ms (59.0 FPS), p95 16.80 ms, maximum 66.70 ms; mobile emulation averaged 27.26 ms (36.7 FPS), p95 33.50 ms, maximum 183.20 ms. These are headless browser samples, not physical-device benchmarks; the mobile sample shows spikes and does not establish consistently smooth performance on real phones.
+
+This validates browser-level signaling using fake microphones and a local production server only. It does not verify physical microphone hardware, TURN relay connectivity, different-network NAT traversal, real mobile devices, or internet latency.
