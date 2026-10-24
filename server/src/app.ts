@@ -6,7 +6,7 @@ import { Server, type Socket } from 'socket.io';
 import { Game } from './simulation/game.js';
 import { CheckpointStore } from './persistence/store.js';
 import type { Action, Input } from '../../shared/types.js';
-type Room={code:string;game:Game;tokens:Map<string,string>;sockets:Map<string,string>;lastActive:number;saving:boolean};
+type Room={code:string;game:Game;tokens:Map<string,string>;sockets:Map<string,string>;lastActive:number;saving:boolean;syncTick:number};
 type Ack=(r:unknown)=>void;
 export async function createApp(options:{store?:CheckpointStore;staticDir?:string}={}){
  const store=options.store??new CheckpointStore();await store.init();const app=express(),http=createServer(app);
@@ -37,7 +37,7 @@ export async function createApp(options:{store?:CheckpointStore;staticDir?:strin
    let code='';do{code=randomBytes(4).toString('hex').slice(0,6).toUpperCase();}while(rooms.has(code));
    const id=randomUUID(),token=randomBytes(24).toString('hex'),saveCode=randomBytes(12).toString('hex');
    const game=new Game(checkpoint?.seed??randomBytes(4).readUInt32LE(),id,saveCode,checkpoint??undefined,data?.practice===true);game.addPlayer(id,name);
-   const room:Room={code,game,tokens:new Map([[token,id]]),sockets:new Map(),lastActive:Date.now(),saving:false};rooms.set(code,room);
+   const room:Room={code,game,tokens:new Map([[token,id]]),sockets:new Map(),lastActive:Date.now(),saving:false,syncTick:0};rooms.set(code,room);
    if(game.state.practice){game.state.players[0].ready=true;game.start();}else await store.save(saveCode,game.checkpoint());
    bind(socket,room,id,token,ack);
   }));
@@ -62,7 +62,7 @@ export async function createApp(options:{store?:CheckpointStore;staticDir?:strin
   socket.on('leave',wrap((_data,ack)=>{depart(true);socket.leave(socket.data.room);socket.data.room=null;socket.data.player=null;ack({ok:true});}));
   socket.on('disconnect',()=>depart());
  });
- const interval=setInterval(()=>{for(const [code,r]of rooms){const active=r.game.state.players.some(p=>p.connected);if(active){r.lastActive=Date.now();r.game.tick(.05);broadcast(r);}else if(Date.now()-r.lastActive>30*60*1000){rooms.delete(code);continue;}
+ const interval=setInterval(()=>{for(const [code,r]of rooms){const active=r.game.state.players.some(p=>p.connected);if(active){r.lastActive=Date.now();r.game.tick(.05);if(++r.syncTick>=2){r.syncTick=0;broadcast(r);}}else if(Date.now()-r.lastActive>30*60*1000){rooms.delete(code);continue;}
    if(r.game.dirty&&!r.saving&&!r.game.state.practice){r.saving=true;r.game.dirty=false;store.save(r.game.state.checkpointCode,r.game.checkpoint()).catch(err=>{r.game.dirty=true;console.error('Checkpoint save failed:',err.message);io.to(r.code).emit('notice','Checkpoint storage is unavailable. Keep this room open while the server retries.');}).finally(()=>r.saving=false);}
   }},50);
  async function close(){closing=true;clearInterval(interval);for(const r of rooms.values())if(!r.game.state.practice)await store.save(r.game.state.checkpointCode,r.game.checkpoint());await new Promise<void>(done=>io.close(()=>done()));await store.close();}

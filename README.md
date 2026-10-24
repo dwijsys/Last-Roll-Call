@@ -42,7 +42,7 @@ Localhost is reachable only on this computer. A phone on the same LAN can use yo
 | Journal / map / settings | Tab / M / Esc |
 | Select, use, or drop a particular item | Bag button |
 
-Touch mode uses separate movement and aiming pads, interaction/sprint/hide/item buttons, and HUD journal/map/bag/light/settings controls. Switch the active control mode in settings on hybrid devices. Portrait touch view requests rotation; it does not force browser orientation. Opening a panel does **not** pause an online session.
+Touch mode uses separate movement and aiming pads, interaction/sprint/hide/item buttons, and HUD journal/map/bag/light/settings controls. Switch the active control mode in settings on hybrid devices. Graphics settings include **High**, **Medium**, and **Low** optional-effects presets; the default selects a device-appropriate preset, with touch/high-DPI and constrained devices starting at Medium or Low. Portrait touch view requests rotation; it does not force browser orientation. Opening a panel does **not** pause an online session.
 
 ## Implemented campaign
 
