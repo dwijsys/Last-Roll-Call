@@ -4,11 +4,11 @@
 
 The gameplay changes were verified locally; no URL was published and no deployment was performed.
 
-- `npm test`: all 33 automated tests passed, including timed/interrupted revival and live Socket.IO rescue-state synchronization for 2-, 3-, and 4-player rooms.
+- `npm test`: all 34 automated tests passed, including gait cadence at typical rendered speeds, timed/interrupted revival, and live Socket.IO rescue-state synchronization for 2-, 3-, and 4-player rooms.
 - `npm run typecheck`: client and server TypeScript checks passed.
 - `npm run build`: client and server TypeScript checks passed, and both production builds completed.
 - `npm start`: the production server started locally; `/health` returned `ok: true` and the landing page returned HTTP 200.
-- Interactive browser verification was skipped at the user's request.
+- Walking visual check: a two-player Chromium session entered the actual Phaser game, moved the local player with keyboard input, and captured eight consecutive in-game frames plus an idle frame. The student sheets were also inspected directly to verify alternating articulated arm/leg poses. The 60 FPS gait-threshold failure was reproduced in code and fixed; the check is a local visual regression, not a human evaluation.
 - `npm run test:browser` and `npx tsx scripts/mission-browser-test.ts`: both returned `PASS` with no browser console or page errors.
 - The multiplayer browser run used four local Chromium clients to exercise the mission loop (clue deductions, regroup revelations, chapter puzzles, chapter transition, and reconnect) and voice controls/peer cleanup. It used test-assisted travel/positioning, fake microphones, and a local server; it is not a four-human playthrough or an internet multiplayer test.
 
