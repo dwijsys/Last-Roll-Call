@@ -15,4 +15,6 @@
 .touch .teammates{top:148px;left:auto;right:20px;width:250px;display:grid;grid-template-columns:1fr 1fr;gap:2px 8px}
 .touch .teammate{flex-wrap:wrap;gap:3px;margin:3px 0}.touch .teammate>span{max-width:70px}.touch .teammate small{margin-left:0}
 .touch #toast{bottom:135px;max-width:54%;padding:8px 12px;font-size:10px}
+.rescue-progress{position:absolute;top:188px;left:50%;transform:translateX(-50%);width:min(320px,42vw);padding:5px 8px;background:#091719dd;border:1px solid #c5685866;z-index:20;pointer-events:none}.rescue-progress[hidden]{display:none}.rescue-progress i{display:block;height:4px;background:#55352e}.rescue-progress b{display:block;width:0;height:100%;background:#df8a70;transition:width .1s linear}
+.touch .rescue-progress{top:210px;width:min(260px,48vw)}
 @media(prefers-reduced-motion:reduce){.brief-card *{animation:none!important;transition:none!important}}

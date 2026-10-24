@@ -4,8 +4,11 @@
 
 The gameplay changes were verified locally; no URL was published and no deployment was performed.
 
-- `npm test`: all 30 automated tests passed.
+- `npm test`: all 33 automated tests passed, including timed/interrupted revival and live Socket.IO rescue-state synchronization for 2-, 3-, and 4-player rooms.
+- `npm run typecheck`: client and server TypeScript checks passed.
 - `npm run build`: client and server TypeScript checks passed, and both production builds completed.
+- `npm start`: the production server started locally; `/health` returned `ok: true` and the landing page returned HTTP 200.
+- Interactive browser verification was skipped at the user's request.
 - `npm run test:browser` and `npx tsx scripts/mission-browser-test.ts`: both returned `PASS` with no browser console or page errors.
 - The multiplayer browser run used four local Chromium clients to exercise the mission loop (clue deductions, regroup revelations, chapter puzzles, chapter transition, and reconnect) and voice controls/peer cleanup. It used test-assisted travel/positioning, fake microphones, and a local server; it is not a four-human playthrough or an internet multiplayer test.
 
@@ -28,7 +31,7 @@ The production build was served locally on an isolated port and exercised with t
 - Dependency installation: 169 packages installed, npm audit reported zero vulnerabilities at installation time.
 - TypeScript: client/shared and server/shared checks passed.
 - Production builds: Vite frontend and TypeScript Node backend compiled successfully.
-- Earlier automated-test baseline: 17 tests passed, covering connected maps for 30 seeds; deterministic variation; normalized, accelerating movement and collision; valid clue/dependency definitions; 2–4 player start gates and final plates; five-chapter progression to victory; wrong, remote, and duplicate submissions; capture, rescue, defeat and retry; hiding and inventory; enemy vision and search transitions; visibility/pathfinding; persistence across local store restarts; and real Socket.IO room/ready/reconnect/host-transfer/recovery and voice signaling workflows. The latest run is recorded above: 30 tests passed.
+- Earlier automated-test baseline: 17 tests passed, covering connected maps for 30 seeds; deterministic variation; normalized, accelerating movement and collision; valid clue/dependency definitions; 2–4 player start gates and final plates; five-chapter progression to victory; wrong, remote, and duplicate submissions; capture, rescue, defeat and retry; hiding and inventory; enemy vision and search transitions; visibility/pathfinding; persistence across local store restarts; and real Socket.IO room/ready/reconnect/host-transfer/recovery and voice signaling workflows. The latest run is recorded above: 33 tests passed.
 - Browser QA: the production build was served locally. Four isolated Chromium clients completed room creation/joining, ready gating, campaign start, keyboard movement, map discovery, evidence reading, first terminal deduction, and session recovery after reload. A separate four-client run established actual WebRTC peer connections using fake microphone devices and localhost permissions; mute/deafen controls and peer cleanup after disconnect passed.
 - Desktop browser runtime: no JavaScript errors in the completed browser suite.
 - Historical mobile emulation: an 844 × 390 landscape touch viewport loaded the then-existing practice scene with dedicated touch controls and no `kbd` prompts; High, Medium, and Low profiles were selected and persisted while the scene was live. A 390 × 844 viewport displayed the rotate prompt. Current touch-campaign flow is verified below.

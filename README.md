@@ -29,7 +29,7 @@ Open **http://localhost:5173**. Vite proxies Socket.IO to port 3000. A local `.e
 1. From the main menu, choose **Create / Join Room**. Create a room and share its six-character code, or enter a friend's code. One to three friends can join on the same deployed URL. Local testing can use separate browser profiles or isolated contexts.
 2. Review the story, objective, and device controls in the lobby. At least **two and no more than four real players** mark Ready. The host starts once every connected player is ready. There are no substitute bots or practice sessions.
 3. Follow the live **Next Step** objective and subtle direction marker. Inspect highlighted evidence and share discoveries automatically through the journal; then use terminals to make your own deductions.
-4. Gather supplies, manage stamina and light, hide in cabinets after escaping sight, and release captured teammates at hostel reception. All active players captured triggers a checkpoint retry.
+4. Gather supplies, manage stamina and light, hide in cabinets after escaping sight, and revive captured teammates at their last known location. All active players captured triggers a checkpoint retry.
 
 Localhost is reachable only on this computer. A phone on the same LAN can use your computer's LAN IP and port 3000 if Windows Firewall permits it. Friends on different networks need the deployed HTTPS URL; no localhost address is embedded in the production client.
 
@@ -57,7 +57,7 @@ The campus is a 114 × 97 tile world with seven connected regions, smaller inter
 
 There are **18 mandatory puzzles, 20 evidence records, three ending variations**, progressive hints, prerequisite checks, chapter progression, and recoverable wrong answers. Later records cannot be collected before their chapter. Two teammates operate remote isolation switches while a third acknowledges in teams of three or four; two-player teams can acknowledge during a longer post-activation window. The final attendance requires a separate plate for every connected player. Optional personal evidence changes the preserved-audit ending.
 
-The simulation implements movement, sprint stamina, independently aimed flashlight/battery, a three-item bag, pickup/drop, batteries, noise lures, first aid, cabinets, service doors, alarms, capture, rescue, blackout/flicker/telephone/announcement events, and enemy patrol/investigate/search/chase/capture/return states. The Evaluator uses tile pathfinding, wall visibility, flashlight exposure, sprint noise, sound events, and last-known positions.
+The simulation implements movement, sprint stamina, independently aimed flashlight/battery, a three-item bag, pickup/drop, batteries, noise lures, first aid, cabinets, service doors, alarms, capture, interruptible timed teammate revival, blackout/flicker/telephone/announcement events, and enemy patrol/investigate/search/chase/capture/return states. Capture keeps the student at their last known position; teammates receive a rescue alert, can locate them on the map, and must stay nearby to complete the synchronized revival. The Evaluator uses tile pathfinding, wall visibility, flashlight exposure, sprint noise, sound events, and last-known positions.
 
 Movement is server-authoritative with normalized diagonal input, acceleration/deceleration, axis-separated collision sliding, and facing based on actual travel while flashlight aim stays independent. Remote characters interpolate across network snapshots, and the existing eight-frame locomotion cycle advances with rendered travel distance to reduce foot sliding.
 
