@@ -12,11 +12,11 @@ try{const page=await browser.newPage();const result=await page.evaluate(async(so
  const files={};
  for(let person=0;person<5;person++){const sheet=canvas(64*16,96*4),ctx=sheet.getContext('2d');ctx.imageSmoothingEnabled=false;for(let d=0;d<4;d++){
   const base=crop(images[person===4?'evaluator-source.png':'students-source.png'],d,person===4?0:person,4,person===4?1:4,64,96,6);
-  for(let frame=0;frame<16;frame++){const x=frame*64,y=d*96;ctx.save();ctx.translate(x,y);const step=frame>=1&&frame<=8?Math.sin(frame/8*Math.PI*2)*3:0;
+  for(let frame=0;frame<16;frame++){const x=frame*64,y=d*96;ctx.save();ctx.translate(x,y);const phase=frame>=1&&frame<=8?(frame-1)/8*Math.PI*2:0,step=frame>=1&&frame<=8?Math.sin(phase)*3:0;
    if(frame===12){ctx.globalAlpha=.7;ctx.drawImage(base,0,22,64,74);}else if(frame===13){ctx.translate(32,65);ctx.rotate(-Math.PI/2);ctx.drawImage(base,-32,-48,64,96);}else{
     if(frame===15)ctx.filter='grayscale(1)';
-    const bob=frame>=1&&frame<=8?Math.abs(step)*.5:0;ctx.drawImage(base,0,0,64,63,frame===9?2:0,bob,64,63);
-    ctx.drawImage(base,0,63,32,33,0,63+step,32,33-Math.max(0,step));ctx.drawImage(base,32,63,32,33,32,63-step,32,33-Math.max(0,-step));
+    const bob=frame>=1&&frame<=8?Math.abs(step)*.5:0,sway=frame>=1&&frame<=8?Math.sin(phase)*.025:0;ctx.save();ctx.translate(32,31.5+bob);ctx.rotate(sway);ctx.drawImage(base,0,0,64,63,-32,-31.5,64,63);ctx.restore();
+    const footSwing=Math.round(Math.sin(phase)*1.5);ctx.drawImage(base,0,63,32,33,-footSwing,63+step,32,33-Math.max(0,step));ctx.drawImage(base,32,63,32,33,32+footSwing,63-step,32,33-Math.max(0,-step));
     if(frame===10||frame===11){ctx.fillStyle='#dab777';ctx.fillRect(48,52,5,7);}if(frame===14){ctx.globalCompositeOperation='source-atop';ctx.fillStyle='#a9d6b444';ctx.fillRect(0,0,64,96);}
    }ctx.restore();
   }

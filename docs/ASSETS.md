@@ -15,7 +15,7 @@ All images are stored in `client/public/assets/`. The four generated source imag
 | `props-hd.png` | Sixteen separate 128 × 128 prop cells, rendered at half scale |
 | `tiles.png` | Deterministic 32 × 32 textured floor and wall tiles |
 
-`scripts/prepare-art.mjs` crops source cells by alpha bounds, fits consistent dimensions, and constructs idle, walking/running, interaction, pickup/use, hiding, capture, rescue, and disconnected frames. Some poses use transformed parts of a source silhouette, so the result still needs a dedicated animation artist's polish. Use `node scripts/prepare-art.mjs` to repack; installed Chrome or `CHROME_PATH` is required. Source generation does not run during install, build, or gameplay.
+`scripts/prepare-art.mjs` crops source cells by alpha bounds, fits consistent dimensions, and constructs idle, eight-phase walking/running, interaction, pickup/use, hiding, capture, rescue, and disconnected frames. The locomotion sequence alternates leg placement with subtle torso sway and bob; it remains procedural rather than individually painted, so the result still needs a dedicated animation artist's polish. Use `node scripts/prepare-art.mjs` to repack; installed Chrome or `CHROME_PATH` is required. Source generation does not run during install, build, or gameplay.
 
 `scripts/generate_assets.py` creates the original deterministic tiles and simpler pixel-art source sheets using the Python standard library. The game uses the richer `-hd` character/prop sheets. The original low-resolution files remain available as editable generation references. Normal deployment does not require Python or an image-generation API.
 

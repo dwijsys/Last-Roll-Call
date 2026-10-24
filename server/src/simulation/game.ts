@@ -3,16 +3,16 @@ import { canStand, generateWorld, lineOfSight, pathfind, random } from '../../..
 import { EMPTY_INPUT, TILE, type Action, type Checkpoint, type Input, type Item, type Player, type Snapshot, type Vec, type World } from '../../../shared/types.js';
 export const distance=(a:Vec,b:Vec)=>Math.hypot(a.x-b.x,a.y-b.y);
 export class Game {
- world:World; state:Snapshot; inputs=new Map<string,Input>(); lastInput=new Map<string,number>(); dirty=true; time=0; private rng:()=>number; private path:Vec[]=[]; private aiClock=0; private lostAt=0; private destination:Vec; private nextEvent=70; private noise:Vec|null=null; private actionAt=new Map<string,number>(); private animationUntil=new Map<string,number>(); hints=new Map<string,number>();
+ world:World; state:Snapshot; inputs=new Map<string,Input>(); lastInput=new Map<string,number>(); dirty=true; time=0; private rng:()=>number; private path:Vec[]=[]; private aiClock=0; private lostAt=0; private destination:Vec; private nextEvent=70; private noise:Vec|null=null; private actionAt=new Map<string,number>(); private animationUntil=new Map<string,number>(); private velocity=new Map<string,Vec>(); hints=new Map<string,number>();
  constructor(seed:number,host:string,code:string,checkpoint?:Checkpoint,practice=false){
   this.world=generateWorld(seed);this.rng=random(seed);this.destination={x:18.5*TILE,y:15.5*TILE};
   this.state={tick:0,phase:'lobby',players:[],host,chapter:checkpoint?.chapter??0,solved:[...(checkpoint?.solved??[])],evidence:[...(checkpoint?.evidence??[])],doors:[],collected:[],drops:[],enemy:{...this.destination,state:'patrol',target:null,angle:0},event:null,switches:{},message:CHAPTERS[checkpoint?.chapter??0].opening,decision:checkpoint?.decision??null,elapsed:0,checkpointCode:code,practice};
  }
- addPlayer(id:string,name:string){const slot=this.state.players.length;const p:Player={id,name,slot,x:this.world.spawn.x+(slot%2)*48,y:this.world.spawn.y+Math.floor(slot/2)*48,connected:true,ready:false,status:'active',angle:-Math.PI/2,battery:100,stamina:100,inventory:['battery','decoy'],moving:false,sprinting:false,light:true,animation:'idle',safeUntil:this.time+12};this.state.players.push(p);return p;}
- start(){if(!this.state.practice&&(this.state.players.length!==4||!this.state.players.every(p=>p.connected&&p.ready)))return false;if(this.state.phase!=='lobby')return false;this.state.phase='playing';this.dirty=true;return true;}
+ addPlayer(id:string,name:string){if(this.state.players.length>=4)throw new Error('A room cannot exceed the maximum of four players.');const slot=this.state.players.length;const p:Player={id,name,slot,x:this.world.spawn.x+(slot%2)*48,y:this.world.spawn.y+Math.floor(slot/2)*48,connected:true,ready:false,status:'active',angle:-Math.PI/2,facing:-Math.PI/2,battery:100,stamina:100,inventory:['battery','decoy'],moving:false,sprinting:false,light:true,animation:'idle',safeUntil:this.time+12};this.state.players.push(p);this.velocity.set(id,{x:0,y:0});return p;}
+ start(){if(!this.state.practice&&(this.state.players.length<2||this.state.players.length>4||!this.state.players.every(p=>p.connected&&p.ready)))return false;if(this.state.phase!=='lobby')return false;this.state.phase='playing';this.dirty=true;return true;}
  setInput(id:string,input:Input){if(!input||![input.x,input.y,input.angle,input.seq].every(Number.isFinite))return;this.inputs.set(id,{x:Math.max(-1,Math.min(1,input.x)),y:Math.max(-1,Math.min(1,input.y)),angle:input.angle%(Math.PI*2),sprint:input.sprint===true,light:input.light===true,seq:input.seq});this.lastInput.set(id,this.time);}
  checkpoint():Checkpoint{return {version:1,seed:this.world.seed,chapter:this.state.chapter,solved:[...this.state.solved],evidence:[...this.state.evidence],decision:this.state.decision,complete:this.state.phase==='won',savedAt:new Date().toISOString()};}
- retry(){if(this.state.phase!=='defeat')return false;this.state.phase='playing';this.state.doors=[];for(const p of this.state.players){p.status='active';p.x=this.world.spawn.x+p.slot*24;p.y=this.world.spawn.y;p.battery=100;p.stamina=100;p.safeUntil=this.time+15;p.animation='rescued';}this.state.enemy={x:18.5*TILE,y:15.5*TILE,state:'patrol',target:null,angle:0};this.path=[];this.state.message='Checkpoint restored. All evidence and deductions are preserved.';return true;}
+ retry(){if(this.state.phase!=='defeat')return false;this.state.phase='playing';this.state.doors=[];for(const p of this.state.players){p.status='active';p.x=this.world.spawn.x+p.slot*24;p.y=this.world.spawn.y;this.velocity.set(p.id,{x:0,y:0});p.battery=100;p.stamina=100;p.safeUntil=this.time+15;p.animation='rescued';}this.state.enemy={x:18.5*TILE,y:15.5*TILE,state:'patrol',target:null,angle:0};this.path=[];this.state.message='Checkpoint restored. All evidence and deductions are preserved.';return true;}
  action(id:string,a:Action):{ok:boolean;error?:string;puzzle?:string;hint?:string}{
   const p=this.state.players.find(p=>p.id===id);const fail=(error:string)=>({ok:false,error});
   if(!p||!p.connected||this.state.phase!=='playing')return fail('The session is not active.');
@@ -45,15 +45,16 @@ export class Game {
    if(puzzle.requires?.some(c=>!this.state.solved.includes(c)))return fail('Resolve the connected mechanisms first: '+puzzle.requires.filter(c=>!this.state.solved.includes(c)).map(c=>puzzleById(c)?.title).join(', '));
    if(puzzle.id==='isolate'){
     const l=this.state.switches['switch-lab'],r=this.state.switches['switch-library'];
-    if(!l||!r||l.until<this.time||r.until<this.time||l.player===r.player||l.player===id||r.player===id)return fail('Two different teammates must light the lab and archive switches while you acknowledge here.');
+    const roster=this.state.players.filter(student=>student.connected);
+    if(!l||!r||l.until<this.time||r.until<this.time||l.player===r.player||roster.length>=3&&(l.player===id||r.player===id))return fail(roster.length>=3?'Two different teammates must hold the remote switches while a third acknowledges here.':'Two different teammates must hold the remote switches before one operator acknowledges here.');
    }
    if(puzzle.id==='final'){
     if(a.kind==='decision'){
      if(!['preserve','erase'].includes(a.choice??''))return fail('Choose an audit disposition.');this.state.decision=a.choice!;this.dirty=true;return {ok:true};
     }
     if(!this.state.decision)return fail('Choose whether to preserve or erase the audit before the final attendance.');
-    const plates=this.world.objects.filter(o=>o.id.startsWith('plate-'));const occupied=new Set<string>();
-    for(const plate of plates){const student=this.state.players.find(s=>s.connected&&s.status==='active'&&!occupied.has(s.id)&&distance(s,plate)<65);if(!student)return fail('Four living, connected students must occupy four different attendance plates.');occupied.add(student.id);}
+    const requiredPlayers=this.state.players.filter(student=>student.connected).length,plates=this.world.objects.filter(o=>o.id.startsWith('plate-')).slice(-requiredPlayers),occupied=new Set<string>();
+    for(const plate of plates){const student=this.state.players.find(s=>s.connected&&s.status==='active'&&!occupied.has(s.id)&&distance(s,plate)<65);if(!student)return fail(`${requiredPlayers} living, connected students must occupy ${requiredPlayers} different attendance plates.`);occupied.add(student.id);}
    }
    if(!Array.isArray(a.answer)||a.answer.length!==puzzle.answer.length||a.answer.some((s,i)=>s!==puzzle.answer[i])){this.noise={x:p.x,y:p.y};this.state.message='The terminal rejects the reconstruction. Its alarm carries down the corridor.';return fail('That reconstruction contradicts the evidence. Review the records and try again.');}
    this.state.solved.push(puzzle.id);this.state.message=puzzle.success;this.dirty=true;
@@ -63,8 +64,8 @@ export class Game {
   if(o.kind==='hide')return this.hideDirect(p,o);
   if(o.kind==='item'){if(this.state.collected.includes(o.id))return fail('Already collected.');if(p.inventory.length>=3)return fail('Your bag holds three items. Use or drop one first.');p.inventory.push(o.ref as Item);this.state.collected.push(o.id);p.animation='pickup';return {ok:true};}
   if(o.kind==='door'){if(this.state.doors.includes(o.id))this.state.doors=this.state.doors.filter(d=>d!==o.id);else {if(this.state.players.some(s=>distance(s,o)<28))return fail('Someone is standing in the doorway.');this.state.doors.push(o.id);}this.noise=o;return {ok:true};}
-  if(o.kind==='switch'){this.state.switches[o.id]={player:id,until:this.time+12};this.state.message=o.label+' active for twelve seconds.';return {ok:true};}
-  if(o.kind==='rescue'){const captured=this.state.players.filter(s=>s.status==='captured');if(!captured.length)return fail('Containment is empty.');for(const s of captured){s.status='active';s.x=o.x-40;s.y=o.y+35+s.slot*12;s.safeUntil=this.time+12;s.battery=Math.max(s.battery,40);s.animation='rescued';this.animationUntil.set(s.id,this.time+1);}this.state.message='Containment released. Everyone comes home.';return {ok:true};}
+  if(o.kind==='switch'){const until=this.time+12;this.state.switches[o.id]={player:id,until};let message=o.label+' active for twelve seconds.';if(this.state.players.filter(student=>student.connected).length===2&&(o.id==='switch-lab'||o.id==='switch-library')){const other=this.state.switches[o.id==='switch-lab'?'switch-library':'switch-lab'];if(other&&other.until>=this.time&&other.player!==id){other.until=this.time+30;this.state.switches[o.id].until=this.time+30;message='Both isolation lamps are active. Either operator has thirty seconds to acknowledge at the console.';}}this.state.message=message;return {ok:true};}
+  if(o.kind==='rescue'){const captured=this.state.players.filter(s=>s.status==='captured');if(!captured.length)return fail('Containment is empty.');for(const s of captured){s.status='active';s.x=o.x-40;s.y=o.y+35+s.slot*12;this.velocity.set(s.id,{x:0,y:0});s.safeUntil=this.time+12;s.battery=Math.max(s.battery,40);s.animation='rescued';this.animationUntil.set(s.id,this.time+1);}this.state.message='Containment released. Everyone comes home.';return {ok:true};}
   if(o.kind==='alarm'){if(this.state.event?.kind==='alarm')return fail('The alarm is already sounding.');this.state.event={kind:'alarm',until:this.time+12,text:'Emergency alarm • the Evaluator is investigating'};this.noise=o;return {ok:true};}
   return fail('Nothing happens.');
  }
@@ -73,10 +74,14 @@ export class Game {
  tick(dt:number){
   this.time+=dt;this.state.tick++;if(this.state.phase!=='playing')return;this.state.elapsed+=dt;
   for(const p of this.state.players){const input=this.time-(this.lastInput.get(p.id)??-10)<.3?(this.inputs.get(p.id)??EMPTY_INPUT):{...EMPTY_INPUT,x:0,y:0,angle:p.angle,light:p.light};p.moving=false;p.sprinting=false;
-   if(!p.connected||p.status==='captured')continue;
-   p.angle=input.angle;if(p.status==='hidden'){p.battery=Math.min(100,p.battery+dt*.9);continue;}
+   if(!p.connected||p.status==='captured'){this.velocity.set(p.id,{x:0,y:0});continue;}
+   p.angle=input.angle;if(p.status==='hidden'){this.velocity.set(p.id,{x:0,y:0});p.battery=Math.min(100,p.battery+dt*.9);continue;}
    p.light=input.light&&p.battery>0;p.battery=Math.max(0,Math.min(100,p.battery+dt*(p.light?-.22:.75)));
-   const length=Math.hypot(input.x,input.y);if(length>.05){p.sprinting=input.sprint&&p.stamina>2;const speed=p.sprinting?182:112,scale=speed*dt/Math.max(1,length),dx=input.x*scale,dy=input.y*scale;if(canStand(this.world,p.x+dx,p.y,this.state.doors))p.x+=dx;if(canStand(this.world,p.x,p.y+dy,this.state.doors))p.y+=dy;p.moving=true;}
+   const length=Math.hypot(input.x,input.y),running=input.sprint&&p.stamina>2&&length>.05,speed=running?182:112,targetSpeed=speed*Math.min(1,length),targetX=length>.05?input.x/length*targetSpeed:0,targetY=length>.05?input.y/length*targetSpeed:0,velocity=this.velocity.get(p.id)??{x:0,y:0};
+   let dvx=targetX-velocity.x,dvy=targetY-velocity.y,distance=Math.hypot(dvx,dvy),maxChange=(length>.05?1000:1400)*dt;if(distance>maxChange){dvx*=maxChange/distance;dvy*=maxChange/distance;}velocity.x+=dvx;velocity.y+=dvy;
+   const dx=velocity.x*dt,dy=velocity.y*dt,steps=Math.max(1,Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))/4)),stepX=dx/steps,stepY=dy/steps,startX=p.x,startY=p.y;
+   for(let step=0;step<steps;step++){if(stepX!==0){if(canStand(this.world,p.x+stepX,p.y,this.state.doors))p.x+=stepX;else velocity.x=0;}if(stepY!==0){if(canStand(this.world,p.x,p.y+stepY,this.state.doors))p.y+=stepY;else velocity.y=0;}}
+   const movedX=p.x-startX,movedY=p.y-startY;p.moving=Math.hypot(movedX,movedY)>Math.max(.2,dt*4);if(p.moving)p.facing=Math.atan2(movedY,movedX);p.sprinting=p.moving&&running;this.velocity.set(p.id,velocity);
    p.stamina=Math.max(0,Math.min(100,p.stamina+dt*(p.sprinting?-19:12)));
    if(this.time>(this.animationUntil.get(p.id)??0))p.animation=p.moving?(p.sprinting?'run':'walk'):'idle';
   }
@@ -103,5 +108,5 @@ export class Game {
   const next=this.path[0];if(next){const d=distance(e,next),speed=e.state==='chase'?142+this.state.chapter*4:73;const step=Math.min(d,speed*dt);if(d>1){e.angle=Math.atan2(next.y-e.y,next.x-e.x);e.x+=Math.cos(e.angle)*step;e.y+=Math.sin(e.angle)*step;}if(d<8)this.path.shift();}
   for(const p of this.state.players)if(p.connected&&p.status==='active'&&p.safeUntil<this.time&&distance(e,p)<24&&lineOfSight(this.world,e,p,this.state.doors)){this.capture(p);break;}
  }
- capture(p:Player){p.status='captured';p.animation='captured';p.x=27.5*TILE;p.y=(47+p.slot*.6)*TILE;p.moving=false;this.state.enemy.state='capture';this.state.enemy.target=p.id;this.state.message=`${p.name} has been disconnected. Release containment in hostel reception.`;}
+ capture(p:Player){p.status='captured';p.animation='captured';p.x=27.5*TILE;p.y=(47+p.slot*.6)*TILE;this.velocity.set(p.id,{x:0,y:0});p.moving=false;this.state.enemy.state='capture';this.state.enemy.target=p.id;this.state.message=`${p.name} has been disconnected. Release containment in hostel reception.`;}
 }

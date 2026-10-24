@@ -6,10 +6,12 @@ import { Server, type Socket } from 'socket.io';
 import { Game } from './simulation/game.js';
 import { CheckpointStore } from './persistence/store.js';
 import type { Action, Input } from '../../shared/types.js';
-type Room={code:string;game:Game;tokens:Map<string,string>;sockets:Map<string,string>;lastActive:number;saving:boolean;syncTick:number};
+type Room={code:string;game:Game;tokens:Map<string,string>;sockets:Map<string,string>;lastActive:number;saving:boolean;syncTick:number;voicePlayers:Set<string>};
 type Ack=(r:unknown)=>void;
-export async function createApp(options:{store?:CheckpointStore;staticDir?:string}={}){
+type IceServer={urls:string|string[];username?:string;credential?:string};
+export async function createApp(options:{store?:CheckpointStore;staticDir?:string;iceServers?:IceServer[]}={}){
  const store=options.store??new CheckpointStore();await store.init();const app=express(),http=createServer(app);
+ const iceServers=options.iceServers??readIceServers();
  app.disable('x-powered-by');app.use((_req,res,next)=>{res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','same-origin');next();});
  const io=new Server(http,{maxHttpBufferSize:8192,pingTimeout:20000,pingInterval:10000,cors:process.env.ALLOWED_ORIGIN?{origin:process.env.ALLOWED_ORIGIN}:undefined});
  const rooms=new Map<string,Room>();let closing=false;
@@ -18,7 +20,7 @@ export async function createApp(options:{store?:CheckpointStore;staticDir?:strin
  app.get('*',(_req,res)=>res.sendFile(resolve(options.staticDir??'dist/client','index.html')));
  const broadcast=(r:Room)=>io.to(r.code).emit('state',r.game.state);
  function bind(socket:Socket,room:Room,id:string,token:string,ack:Ack){
-  const old=room.sockets.get(id);if(old&&old!==socket.id){const previous=io.sockets.sockets.get(old);previous?.emit('session-replaced');previous?.disconnect(true);}
+  const old=room.sockets.get(id);if(old&&old!==socket.id){removeVoicePlayer(room,id,io);const previous=io.sockets.sockets.get(old);previous?.emit('session-replaced');previous?.disconnect(true);}
   socket.data.room=room.code;socket.data.player=id;socket.join(room.code);room.sockets.set(id,socket.id);const p=room.game.state.players.find(p=>p.id===id)!;p.connected=true;room.lastActive=Date.now();
   ack({ok:true,code:room.code,token,playerId:id,world:room.game.world,state:room.game.state});broadcast(room);
  }
@@ -37,7 +39,7 @@ export async function createApp(options:{store?:CheckpointStore;staticDir?:strin
    let code='';do{code=randomBytes(4).toString('hex').slice(0,6).toUpperCase();}while(rooms.has(code));
    const id=randomUUID(),token=randomBytes(24).toString('hex'),saveCode=randomBytes(12).toString('hex');
    const game=new Game(checkpoint?.seed??randomBytes(4).readUInt32LE(),id,saveCode,checkpoint??undefined,data?.practice===true);game.addPlayer(id,name);
-   const room:Room={code,game,tokens:new Map([[token,id]]),sockets:new Map(),lastActive:Date.now(),saving:false,syncTick:0};rooms.set(code,room);
+   const room:Room={code,game,tokens:new Map([[token,id]]),sockets:new Map(),lastActive:Date.now(),saving:false,syncTick:0,voicePlayers:new Set()};rooms.set(code,room);
    if(game.state.practice){game.state.players[0].ready=true;game.start();}else await store.save(saveCode,game.checkpoint());
    bind(socket,room,id,token,ack);
   }));
@@ -45,17 +47,20 @@ export async function createApp(options:{store?:CheckpointStore;staticDir?:strin
    if(socket.data.room){ack({ok:false,error:'Leave your current room first.'});return;}
    const code=typeof data?.code==='string'?data.code.toUpperCase().trim():'';const room=rooms.get(code);if(!room||room.game.state.practice){ack({ok:false,error:'Room not found. Check the six-character code.'});return;}
    if(room.game.state.phase!=='lobby'){ack({ok:false,error:'This campaign is underway. Original players can reconnect with their saved session.'});return;}
-   if(room.game.state.players.length>=4){ack({ok:false,error:'This room already has four students.'});return;}
+   if(room.game.state.players.length>=4){ack({ok:false,error:'This room already has the maximum of four players.'});return;}
    const name=cleanName(data?.name);if(!name){ack({ok:false,error:'Enter a name between 1 and 20 characters.'});return;}
    const id=randomUUID(),token=randomBytes(24).toString('hex');room.game.addPlayer(id,name);room.tokens.set(token,id);bind(socket,room,id,token,ack);
   }));
   socket.on('resume',wrap((data,ack)=>{const room=rooms.get(data?.code),id=room?.tokens.get(data?.token);if(!room||!id){ack({ok:false,error:'The live room has expired or the server restarted. Use Continue Campaign with your saved checkpoint to open a new lobby.'});return;}bind(socket,room,id,data.token,ack);}));
   socket.on('ready',wrap((data,ack)=>{const r=current(),p=r?.game.state.players.find(p=>p.id===socket.data.player);if(!r||!p||r.game.state.phase!=='lobby')return; p.ready=data===true;ack({ok:true});broadcast(r);}));
-  socket.on('start',wrap((_data,ack)=>{const r=current();if(!r||r.game.state.host!==socket.data.player){ack({ok:false,error:'Only the host can start the campaign.'});return;}const ok=r.game.start();ack({ok,error:ok?undefined:'All four students must be connected and ready.'});broadcast(r);}));
+  socket.on('start',wrap((_data,ack)=>{const r=current();if(!r||r.game.state.host!==socket.data.player){ack({ok:false,error:'Only the host can start the campaign.'});return;}const ok=r.game.start();ack({ok,error:ok?undefined:'At least two and no more than four connected players must all be ready.'});broadcast(r);}));
   socket.on('input',(data:Input)=>{const r=current();if(r&&data&&typeof data==='object')r.game.setInput(socket.data.player,data);});
+  socket.on('voice:join',wrap((_data,ack)=>{const r=current(),id=socket.data.player;if(!r||!id||r.sockets.get(id)!==socket.id||!r.game.state.players.some(p=>p.id===id&&p.connected)){ack({ok:false,error:'Join a campus room before joining voice chat.'});return;}const peers=[...r.voicePlayers].filter(peer=>peer!==id&&Boolean(r.sockets.get(peer)));r.voicePlayers.add(id);for(const peer of peers){const peerSocket=r.sockets.get(peer);if(peerSocket)io.to(peerSocket).emit('voice:peer-joined',{playerId:id});}ack({ok:true,peers,iceServers});}));
+  socket.on('voice:leave',wrap((_data,ack)=>{const r=current();if(r)removeVoicePlayer(r,socket.data.player,io);ack({ok:true});}));
+  socket.on('voice:signal',wrap((data,ack)=>{const r=current(),from=socket.data.player,to=data?.to;if(!r||typeof from!=='string'||r.sockets.get(from)!==socket.id||!r.voicePlayers.has(from)||typeof to!=='string'||!r.voicePlayers.has(to)){ack({ok:false,error:'Voice signaling is only available between connected voice participants in your room.'});return;}const target=r.sockets.get(to);if(!target){removeVoicePlayer(r,to,io);ack({ok:false,error:'That player is no longer connected to voice chat.'});return;}const description=data.description,candidate=data.candidate;let signal:Record<string,unknown>|null=null;if(description&&typeof description==='object'&&(description.type==='offer'||description.type==='answer')&&typeof description.sdp==='string'&&description.sdp.length<=6000)signal={description:{type:description.type,sdp:description.sdp}};else if(candidate===null)signal={candidate:null};else if(candidate&&typeof candidate==='object'&&typeof candidate.candidate==='string'&&candidate.candidate.length<=4096&&(candidate.sdpMid===null||candidate.sdpMid===undefined||typeof candidate.sdpMid==='string')&&(candidate.sdpMLineIndex===null||candidate.sdpMLineIndex===undefined||Number.isInteger(candidate.sdpMLineIndex)))signal={candidate:{candidate:candidate.candidate,sdpMid:candidate.sdpMid??null,sdpMLineIndex:candidate.sdpMLineIndex??null,...(typeof candidate.usernameFragment==='string'?{usernameFragment:candidate.usernameFragment}:{})}};if(!signal){ack({ok:false,error:'Invalid voice signaling data.'});return;}io.to(target).emit('voice:signal',{from,...signal});ack({ok:true});}));
   socket.on('action',wrap((data,ack)=>{const r=current();if(!r||!data||typeof data!=='object'||!['interact','hide','use','drop','solve','hint','decision'].includes(data.kind)){ack({ok:false,error:'Invalid interaction.'});return;}if(data.answer&&(!Array.isArray(data.answer)||data.answer.length>12||data.answer.some((s:unknown)=>typeof s!=='string'||s.length>120))){ack({ok:false,error:'Invalid answer.'});return;}const result=r.game.action(socket.data.player,data as Action);ack({...result,state:r.game.state});broadcast(r);}));
   socket.on('retry',wrap((_data,ack)=>{const r=current();if(!r||r.game.state.host!==socket.data.player){ack({ok:false,error:'The host can restore the checkpoint.'});return;}ack({ok:r.game.retry()});broadcast(r);}));
-  const depart=(explicit=false)=>{const r=current();if(!r)return;const id=socket.data.player;if(r.sockets.get(id)!==socket.id)return;r.sockets.delete(id);const p=r.game.state.players.find(p=>p.id===id);if(p){p.connected=false;p.ready=false;}r.game.inputs.delete(id);
+  const depart=(explicit=false)=>{const r=current();if(!r)return;const id=socket.data.player;if(r.sockets.get(id)!==socket.id)return;removeVoicePlayer(r,id,io);r.sockets.delete(id);const p=r.game.state.players.find(p=>p.id===id);if(p){p.connected=false;p.ready=false;}r.game.inputs.delete(id);
    if(explicit&&r.game.state.phase==='lobby'){r.game.state.players=r.game.state.players.filter(p=>p.id!==id);r.game.state.players.forEach((p,i)=>p.slot=i);for(const [token,player]of r.tokens)if(player===id)r.tokens.delete(token);}
    if(r.game.state.host===id){const next=r.game.state.players.find(p=>p.connected);if(next)r.game.state.host=next.id;}r.lastActive=Date.now();broadcast(r);
   };
@@ -69,3 +74,5 @@ export async function createApp(options:{store?:CheckpointStore;staticDir?:strin
  return {app,http,io,rooms,store,close};
 }
 function cleanName(name:unknown){return typeof name==='string'&&name.trim().length>0&&name.trim().length<=20?name.trim().replace(/[<>\x00-\x1f]/g,''):null;}
+function removeVoicePlayer(room:Room,id:unknown,io:Server){if(typeof id!=='string'||!room.voicePlayers.delete(id))return;for(const peer of room.voicePlayers){const socketId=room.sockets.get(peer);if(socketId)io.to(socketId).emit('voice:peer-left',{playerId:id});}}
+function readIceServers():IceServer[]{const setting=process.env.WEBRTC_ICE_SERVERS;if(!setting)return[{urls:'stun:stun.l.google.com:19302'}];let parsed:unknown;try{parsed=JSON.parse(setting);}catch{throw new Error('WEBRTC_ICE_SERVERS must be a JSON array of ICE server objects.');}if(!Array.isArray(parsed)||parsed.length===0)throw new Error('WEBRTC_ICE_SERVERS must contain at least one ICE server.');return parsed.map((server,index)=>{if(!server||typeof server!=='object')throw new Error(`Invalid ICE server at index ${index}.`);const value=server as Record<string,unknown>,urls=value.urls;if(!(typeof urls==='string'&&/^(stun|stuns|turn|turns):/i.test(urls))&&!(Array.isArray(urls)&&urls.length>0&&urls.every(url=>typeof url==='string'&&/^(stun|stuns|turn|turns):/i.test(url))))throw new Error(`Invalid ICE server URL at index ${index}.`);if(value.username!==undefined&&typeof value.username!=='string'||value.credential!==undefined&&typeof value.credential!=='string')throw new Error(`Invalid ICE server credentials at index ${index}.`);return{urls:urls as string|string[],...(typeof value.username==='string'?{username:value.username}:{}),...(typeof value.credential==='string'?{credential:value.credential}:{})};});}

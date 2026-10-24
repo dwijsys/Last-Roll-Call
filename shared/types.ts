@@ -2,7 +2,7 @@ export const TILE = 32;
 export type Vec = { x: number; y: number };
 export type Item = 'battery' | 'decoy' | 'medkit';
 export type PlayerStatus = 'active' | 'hidden' | 'captured';
-export interface Player extends Vec { id:string; name:string; slot:number; connected:boolean; ready:boolean; status:PlayerStatus; angle:number; battery:number; stamina:number; inventory:Item[]; moving:boolean; sprinting:boolean; light:boolean; animation:string; safeUntil:number }
+export interface Player extends Vec { id:string; name:string; slot:number; connected:boolean; ready:boolean; status:PlayerStatus; angle:number; facing:number; battery:number; stamina:number; inventory:Item[]; moving:boolean; sprinting:boolean; light:boolean; animation:string; safeUntil:number }
 export interface Input { x:number; y:number; angle:number; sprint:boolean; light:boolean; seq:number }
 export interface WorldObject extends Vec { id:string; kind:'evidence'|'puzzle'|'switch'|'hide'|'door'|'item'|'alarm'|'rescue'|'map'; label:string; ref?:string; chapter:number }
 export interface Zone { id:string; name:string; subtitle:string; x:number; y:number; w:number; h:number; floor:number }

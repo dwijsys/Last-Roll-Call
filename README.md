@@ -2,7 +2,7 @@
 
 **Present Together. Escape Together.**
 
-A playable four-player browser survival mystery, implemented with Phaser 3, TypeScript, Vite, Node, and Socket.IO. Four engineering students enter campus for a late-night placement verification. The system records five arrivals.
+A playable 2–4 player browser survival mystery, implemented with Phaser 3, TypeScript, Vite, Node, and Socket.IO. Four engineering students enter campus for a late-night placement verification. The system records five arrivals.
 
 ## Run on Windows
 
@@ -27,8 +27,8 @@ Open **http://localhost:5173**. Vite proxies Socket.IO to port 3000. A local `.e
 ## Play
 
 1. Enter the campus for the skippable introduction, control guide, and optional playable practice. Practice is explicitly a single-player training session with the enemy disabled.
-2. Create a room and share its six-character code. Three friends join on the same deployed URL. Local testing can use separate browser profiles or isolated contexts.
-3. All **four real players** mark ready. The host starts the investigation. There are no substitute bots in the game workflow.
+2. Create a room and share its six-character code. One to three friends can join on the same deployed URL. Local testing can use separate browser profiles or isolated contexts.
+3. At least **two and no more than four real players** mark ready. The host starts once every connected player is ready. There are no substitute bots in the game workflow.
 4. Find the map immediately northwest of your arrival point. Read paper records, share discoveries automatically through the journal, and use the terminals to reconstruct events.
 5. Gather supplies, manage stamina and light, hide in cabinets after escaping sight, and release captured teammates at hostel reception. All active players captured triggers a checkpoint retry.
 
@@ -54,11 +54,25 @@ The campus is a 114 × 97 tile world with seven connected regions, smaller inter
 | 2 — Missing Records | Source cohorts, field provenance, archive sequence, midnight security timeline |
 | 3 — The Campus Below | Power capacity, pressure sequence, simultaneous remote isolation, conflicting work orders |
 | 4 — False Memories | Model pipeline, incompatible memories, consent remedies, Evaluator contract |
-| 5 — Final Roll Call | Synthetic identity, evaluation invalidation, four-person physical attendance |
+| 5 — Final Roll Call | Synthetic identity, evaluation invalidation, team-sized physical attendance |
 
-There are **18 mandatory puzzles, 20 evidence records, three ending variations**, progressive hints, prerequisite checks, chapter progression, and recoverable wrong answers. Later records cannot be collected before their chapter. Two teammates operate remote isolation switches while a third acknowledges; the final attendance requires four distinct connected players at separate plates. Optional personal evidence changes the preserved-audit ending.
+There are **18 mandatory puzzles, 20 evidence records, three ending variations**, progressive hints, prerequisite checks, chapter progression, and recoverable wrong answers. Later records cannot be collected before their chapter. Two teammates operate remote isolation switches while a third acknowledges in teams of three or four; two-player teams can acknowledge during a longer post-activation window. The final attendance requires a separate plate for every connected player. Optional personal evidence changes the preserved-audit ending.
 
 The simulation implements movement, sprint stamina, independently aimed flashlight/battery, a three-item bag, pickup/drop, batteries, noise lures, first aid, cabinets, service doors, alarms, capture, rescue, blackout/flicker/telephone/announcement events, and enemy patrol/investigate/search/chase/capture/return states. The Evaluator uses tile pathfinding, wall visibility, flashlight exposure, sprint noise, sound events, and last-known positions.
+
+Movement is server-authoritative with normalized diagonal input, acceleration/deceleration, axis-separated collision sliding, and facing based on actual travel while flashlight aim stays independent. Remote characters interpolate across network snapshots, and the existing eight-frame locomotion cycle advances with rendered travel distance to reduce foot sliding.
+
+## Voice chat
+
+The lobby and gameplay HUD include **Join Voice Chat**, mute/unmute, deafen, and speaking indicators. Voice uses browser WebRTC peer connections for up to three teammates, with Socket.IO restricted to same-room signaling. Microphone access requests echo cancellation and noise suppression; audio is not recorded.
+
+The default ICE configuration includes a public STUN server. For networks that require relay connectivity, set the server environment variable `WEBRTC_ICE_SERVERS` to a JSON array containing your TURN service and credentials, for example:
+
+```json
+[{"urls":"turn:turn.example.invalid:3478","username":"<TURN_USERNAME>","credential":"<TURN_CREDENTIAL>"}]
+```
+
+Keep TURN credentials in Render environment secrets, never in client assets or source control. Deploy TURN over TLS where supported by the chosen provider and include a STUN server in the configured array. Voice connectivity across restrictive networks requires a reachable, correctly configured TURN service; no TURN credentials are bundled with the game.
 
 ## Saves and recovery
 
@@ -67,7 +81,7 @@ The simulation implements movement, sprint stamina, independently aimed flashlig
 - Seed, chapter, deductions, evidence, story decision, completion, and save timestamp persist after discoveries and deductions. Unlocks are derived from this progression.
 - Your browser stores its room session token and the 24-character campaign recovery key. Settings exposes the recovery key for copying. Teammates can retain it too; possession grants recovery access.
 - Reconnection resumes the original slot and replaces an older connection. Host controls transfer to a connected player. Empty rooms expire after 30 minutes.
-- After a server restart, use **Continue Campaign** with the recovery key to create a new four-player lobby. Restoring forks a new save key, preventing concurrent restored rooms from overwriting each other.
+- After a server restart, use **Continue Campaign** with the recovery key to create a new 2–4 player lobby. Restoring forks a new save key, preventing concurrent restored rooms from overwriting each other.
 - Recovery preserves campaign progress, not exact player positions, temporary inventory, active alarms, or enemy position. Retry returns players to the courtyard with the acquired evidence preserved.
 
 ## Deploy to Render
@@ -78,7 +92,7 @@ This repository contains a Render Blueprint for **one Node Web Service and one m
 2. In Render, create a **Blueprint**, connect that repository, and select `render.yaml`.
 3. Review the paid `starter` Web Service and `basic-256mb` PostgreSQL plan selections before creating resources. The blueprint wires `DATABASE_URL` from the database automatically.
 4. Render builds with `npm ci --include=dev && npm run build` and starts with `npm start`. It supplies `PORT`; the service binds to `0.0.0.0`.
-5. Wait for a successful deployment and healthy `/health`. Open the returned HTTPS URL, create a room, and test four devices from different networks before release.
+5. Wait for a successful deployment and healthy `/health`. Open the returned HTTPS URL, create a room, and test two to four devices from different networks before release.
 
 For a manually created service, set `NODE_ENV=production`, `NODE_VERSION=22`, and `DATABASE_URL` to your Render database's internal connection URL; use the same build/start commands. `ALLOWED_ORIGIN` is optional for a deliberately separate frontend. The default is same-origin HTTP and Socket.IO, supporting HTTPS/WSS behind Render's proxy.
 
