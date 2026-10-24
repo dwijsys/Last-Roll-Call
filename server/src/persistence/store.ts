@@ -2,12 +2,22 @@ import { mkdir, readFile, writeFile, rename } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import pg from 'pg';
 import { EVIDENCE, PUZZLES } from '../../../shared/campaign.js';
+import { INVESTIGATIONS } from '../../../shared/investigations.js';
 import type { Checkpoint } from '../../../shared/types.js';
 export function validCheckpoint(c:unknown):c is Checkpoint {
  if(!c||typeof c!=='object')return false;const a=c as Checkpoint;
  if(!(a.version===1&&Number.isInteger(a.seed)&&Number.isInteger(a.chapter)&&a.chapter>=0&&a.chapter<5&&Array.isArray(a.solved)&&Array.isArray(a.evidence)&&typeof a.complete==='boolean'&&typeof a.savedAt==='string'&&[null,'preserve','erase'].includes(a.decision)))return false;
  if(a.solved.some(s=>!PUZZLES.some(p=>p.id===s))||a.evidence.some(s=>!EVIDENCE.some(e=>e.id===s)))return false;
  if(PUZZLES.some(p=>p.chapter<a.chapter&&!a.solved.includes(p.id)))return false;
+ if(a.investigation!==undefined){
+  const save=a.investigation;
+  if(!save||typeof save.introSeen!=='boolean'||!Array.isArray(save.revelations)||save.revelations.some(id=>typeof id!=='string'||!/^reveal-[0-4]-[01]$/.test(id)))return false;
+  const r=save.round;if(r!==null){
+   if(!r||r.chapter!==a.chapter||![0,1].includes(r.round)||!['investigating','regroup','revelation','deductions'].includes(r.stage)||!['gather-courtyard','gather-lab','gather-library','gather-hostel','gather-block'].includes(r.gathering)||!Number.isFinite(r.encounterAt)||!Number.isInteger(r.encounterCount)||!Array.isArray(r.tasks)||r.tasks.length!==4||new Set(r.tasks.map(t=>t.id)).size!==4)return false;
+   for(const t of r.tasks){const m=INVESTIGATIONS.find(m=>m.id===t.id&&m.chapter===r.chapter&&m.round===r.round);if(!m||!Number.isInteger(t.ownerSlot)||t.ownerSlot<0||t.ownerSlot>3||typeof t.inspected!=='boolean'||typeof t.completed!=='boolean'||!Number.isInteger(t.hints)||t.hints<0||t.hints>4||t.completed&&!m.evidence.every(e=>a.evidence.includes(e)))return false;}
+   if(r.stage!=='investigating'&&r.tasks.some(t=>!t.completed))return false;
+  }
+ }
  return !a.complete||PUZZLES.every(p=>a.solved.includes(p.id));
 }
 export class CheckpointStore {

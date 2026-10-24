@@ -1,4 +1,5 @@
 import { EVIDENCE, PUZZLES } from './campaign.js';
+import { INVESTIGATIONS } from './investigations.js';
 import { TILE, type Vec, type World, type Zone } from './types.js';
 export function random(seed:number){let a=seed|0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 export const ZONES:Zone[]=[
@@ -39,6 +40,7 @@ export function generateWorld(seed:number):World {
  // Seeded optional alcoves and debris, restricted to already passable corner tiles.
  for(const z of w.zones){const side=rng()<.5?-1:1;const x=side<0?z.x+1:z.x+z.w-2;for(let i=0;i<3;i++){const y=z.y+2+i;floor(x,y,z.floor);w.props.push({x:x*TILE,y:y*TILE,kind:8,solid:false});}}
  const final=w.objects.find(o=>o.id==='p-final')!;final.x=101*TILE;final.y=55*TILE;
+ for(const m of INVESTIGATIONS){const o=w.objects.find(o=>o.id===m.anchor);if(o){o.chapter=m.chapter;o.label=m.container;}}
  // Handcrafted cross-walls define smaller rooms. Three openings preserve alternate routes.
  for(const z of w.zones)if(z.id!=='courtyard'){
   for(let x=z.x+1;x<z.x+z.w-1;x++){if([5,15,25].some(g=>Math.abs(x-z.x-g)<=1))continue;const y=z.y+10;if(w.objects.some(o=>Math.abs(o.x/TILE-x)<1.5&&Math.abs(o.y/TILE-y)<1.5))continue;tiles[y*width+x]=8;solid[y*width+x]=1;}
@@ -53,6 +55,8 @@ export function generateWorld(seed:number):World {
  for(let i=0;i<4;i++)w.props.push({x:(sx+1+i*3)*TILE,y:(sy+.5)*TILE,kind:2,solid:false});
  // Bench-and-lamp islands make the arrival plaza readable without obstructing the aisle.
  for(const x of [49,62])for(const y of [43,54]){w.props.push({x:x*TILE,y:y*TILE,kind:10,solid:false});w.props.push({x:(x+1)*TILE,y:(y-2)*TILE,kind:11,solid:false});}
+ // Gathering points use open aisles with multiple exits and reachable cover.
+ for(const id of ['courtyard','lab','library','hostel','block']){const z=w.zones.find(z=>z.id===id)!;w.objects.push({id:'gather-'+id,kind:'map',label:z.name+' assembly point',chapter:0,x:(z.x+15.5)*TILE,y:(z.y+12.5)*TILE});}
  return w;
 }
 export function passable(w:World,x:number,y:number,doors:string[]=[]):boolean {const tx=Math.floor(x/TILE),ty=Math.floor(y/TILE);if(tx<0||ty<0||tx>=w.width||ty>=w.height||w.solid[ty*w.width+tx])return false;return !w.objects.some(o=>o.kind==='door'&&doors.includes(o.id)&&Math.abs(o.x-x)<19&&Math.abs(o.y-y)<19);}

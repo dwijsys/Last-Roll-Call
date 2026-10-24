@@ -1,5 +1,24 @@
 # Verification record — 24 October 2026
 
+## Latest local verification
+
+The gameplay changes were verified locally; no URL was published and no deployment was performed.
+
+- `npm test`: all 30 automated tests passed.
+- `npm run build`: client and server TypeScript checks passed, and both production builds completed.
+- `npm run test:browser` and `npx tsx scripts/mission-browser-test.ts`: both returned `PASS` with no browser console or page errors.
+- The multiplayer browser run used four local Chromium clients to exercise the mission loop (clue deductions, regroup revelations, chapter puzzles, chapter transition, and reconnect) and voice controls/peer cleanup. It used test-assisted travel/positioning, fake microphones, and a local server; it is not a four-human playthrough or an internet multiplayer test.
+
+Latest 180-frame headless browser samples from the mission run:
+
+| Sample | Average | Approx. FPS | p95 | Maximum | >33 ms frames | JS heap sample |
+|---|---:|---:|---:|---:|---:|---:|
+| Desktop, idle | 16.59 ms | 60.3 | 17.10 ms | 17.30 ms | 0 | 44.3 MiB |
+| Desktop, moving | 16.60 ms | 60.2 | 17.20 ms | 17.60 ms | 0 | 38.2 MiB |
+| 844 × 390 mobile emulation | 16.58 ms | 60.3 | 17.10 ms | 17.60 ms | 0 | 22.8 MiB |
+
+These short Chrome headless samples are regression checks, not sustained hardware benchmarks. Mobile emulation is not evidence of physical-device performance.
+
 ## Performance optimization verification
 
 The production build was served locally on an isolated port and exercised with the four-client desktop browser test plus a touch/mobile emulation. `/health` returned `ok: true`. These short Chrome headless samples are useful for regression checks, not sustained hardware benchmarks.
@@ -9,7 +28,7 @@ The production build was served locally on an isolated port and exercised with t
 - Dependency installation: 169 packages installed, npm audit reported zero vulnerabilities at installation time.
 - TypeScript: client/shared and server/shared checks passed.
 - Production builds: Vite frontend and TypeScript Node backend compiled successfully.
-- Automated tests: 17 tests passed. They cover connected maps for 30 seeds; deterministic variation; normalized, accelerating movement and collision; valid clue/dependency definitions; 2–4 player start gates and final plates; five-chapter progression to victory; wrong, remote, and duplicate submissions; capture, rescue, defeat and retry; hiding and inventory; enemy vision and search transitions; visibility/pathfinding; persistence across local store restarts; and real Socket.IO room/ready/reconnect/host-transfer/recovery and voice signaling workflows. Multiplayer integration confirms 2–5 state snapshots over 350 ms (approximately 10 Hz) while the server continues to simulate at 20 Hz.
+- Earlier automated-test baseline: 17 tests passed, covering connected maps for 30 seeds; deterministic variation; normalized, accelerating movement and collision; valid clue/dependency definitions; 2–4 player start gates and final plates; five-chapter progression to victory; wrong, remote, and duplicate submissions; capture, rescue, defeat and retry; hiding and inventory; enemy vision and search transitions; visibility/pathfinding; persistence across local store restarts; and real Socket.IO room/ready/reconnect/host-transfer/recovery and voice signaling workflows. The latest run is recorded above: 30 tests passed.
 - Browser QA: the production build was served locally. Four isolated Chromium clients completed room creation/joining, ready gating, campaign start, keyboard movement, map discovery, evidence reading, first terminal deduction, and session recovery after reload. A separate four-client run established actual WebRTC peer connections using fake microphone devices and localhost permissions; mute/deafen controls and peer cleanup after disconnect passed.
 - Desktop browser runtime: no JavaScript errors in the completed browser suite.
 - Historical mobile emulation: an 844 × 390 landscape touch viewport loaded the then-existing practice scene with dedicated touch controls and no `kbd` prompts; High, Medium, and Low profiles were selected and persisted while the scene was live. A 390 × 844 viewport displayed the rotate prompt. Current touch-campaign flow is verified below.
@@ -47,11 +66,11 @@ This is **not** a full four-human end-to-end playthrough. Actual pacing, readabi
 
 To reproduce: build, run `npm test`, start the production server, then run `npm run test:browser`. The browser suite requires installed Chrome; override `CHROME_PATH` when necessary.
 
-## Multiplayer guidance and voice-control verification
+## Earlier multiplayer guidance and voice-control verification (historical run)
 
 The updated production build was served locally on port 3173 and exercised with the browser suite:
 
-- TypeScript client/server checks and production build passed; all 18 automated tests passed, including a new Socket.IO check that microphone mute state is authoritative, broadcasts to peers, rejects invalid status, and resets on voice leave.
+- At that earlier verification point, TypeScript client/server checks and the production build passed; all 18 automated tests passed, including a Socket.IO check that microphone mute state is authoritative, broadcasts to peers, rejects invalid status, and resets on voice leave. The latest 30-test result is recorded above.
 - Four browser clients joined a room, enabled WebRTC voice with fake microphones, synchronized MIC ON/OFF in the lobby and during gameplay, and confirmed voice-mesh cleanup after a peer disconnected.
 - The test confirmed the lobby story/objective/controls briefing, Ready flow, first gameplay Next Step guidance, and microphone controls remaining visible through the match.
 - A two-player room was created and started with one touch client and one desktop client. The touch client displayed move controls and live guidance, without keyboard prompts. The flow no longer routes through a practice/tutorial screen.

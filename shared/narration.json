@@ -1,0 +1,140 @@
+{
+    "intro-0":  {
+                    "title":  "Final Placement Verification",
+                    "art":  "students",
+                    "text":  "You are Computer Engineering students, called back to college at midnight for Final Placement Verification. The notice calls it a final check of your attendance and placement records. It says your group must report together.",
+                    "seconds":  16.78
+                },
+    "intro-1":  {
+                    "title":  "The fifth attendance",
+                    "art":  "register",
+                    "text":  "As you enter, the campus gates lock. ROLLCALL announces that verification is now mandatory. The old gate ledger lists four arrivals. The attendance system answers with a fifth name. There is no corresponding gate entry.",
+                    "seconds":  19.13
+                },
+    "intro-2":  {
+                    "title":  "Present together",
+                    "art":  "evaluator",
+                    "text":  "The Evaluator is still enforcing the register. Follow the clues, recover the records, and find out why the count is wrong. Each of you will receive a different lead. Bring your evidence back to the assembly point. No one leaves alone.",
+                    "seconds":  19.64
+                },
+    "brief-0":  {
+                    "title":  "Records and identities",
+                    "art":  "records",
+                    "text":  "Look for paper trays, filed sleeves, and identity records. Their small markings and surviving notes matter. Inspect a container, compare its observation, and make a deduction. Recovered evidence is copied into everyone\u0027s journal.",
+                    "seconds":  19.12
+                },
+    "brief-1":  {
+                    "title":  "Terminals and recordings",
+                    "art":  "terminal",
+                    "text":  "Security terminals and damaged recordings preserve different parts of the night. A recording may contradict a register. Read supporting evidence before submitting a reconstruction at a terminal. Hints are available when you choose them.",
+                    "seconds":  17.57
+                },
+    "brief-2":  {
+                    "title":  "Power and mechanisms",
+                    "art":  "panel",
+                    "text":  "Electrical panels, switches, and locked service doors change the routes you can use. Compare labels and service instructions. Some mechanisms need different operators. A closed door can be reopened; never abandon a teammate behind it.",
+                    "seconds":  19.31
+                },
+    "brief-3":  {
+                    "title":  "Equipment and assembly",
+                    "art":  "equipment",
+                    "text":  "Batteries restore your light. Noise lures can draw the Evaluator away. Cabinets hide you after you break its line of sight. Once your clues are complete, return to the marked assembly point. Keep moving, talking, and helping. Assembly is not a safe room.",
+                    "seconds":  22.25
+                },
+    "recovered":  {
+                      "title":  "Evidence recovered",
+                      "art":  "records",
+                      "text":  "Evidence recovered and shared. Check your next clue, or return to the designated assembly point. Help your teammates while their investigations continue.",
+                      "seconds":  13.02
+                  },
+    "chapter-0":  {
+                      "title":  "The Fifth Name",
+                      "art":  "register",
+                      "text":  "The night begins with a count that cannot be reconciled. Find the records behind the fifth attendance. Your first personal clues are ready.",
+                      "seconds":  11.44
+                  },
+    "chapter-1":  {
+                      "title":  "Missing Records",
+                      "art":  "records",
+                      "text":  "The fifth record has no photograph. Its history belongs to more than one person. Follow the new clues and compare the records together.",
+                      "seconds":  11.51
+                  },
+    "chapter-2":  {
+                      "title":  "The Campus Below",
+                      "art":  "panel",
+                      "text":  "The power is not simply failing. Someone is routing it beneath the campus. Recover the service instructions and keep a route open for your team.",
+                      "seconds":  11.89
+                  },
+    "chapter-3":  {
+                      "title":  "False Memories",
+                      "art":  "terminal",
+                      "text":  "A system can copy a memory. It cannot remember why it mattered. Reconstruct the experiment and separate the students from the record.",
+                      "seconds":  11.43
+                  },
+    "chapter-4":  {
+                      "title":  "Final Roll Call",
+                      "art":  "evaluator",
+                      "text":  "Block C is listening. Bring the evidence. Keep every member of your team present. The last evaluation needs more than a name on a screen.",
+                      "seconds":  12.69
+                  },
+    "reveal-0-0":  {
+                       "title":  "No matching arrival",
+                       "art":  "register",
+                       "text":  "The gate and camera disagree with the register. The fifth name has no matching arrival. Preserve the dispatch copies before trusting the attendance count.",
+                       "seconds":  12.44
+                   },
+    "reveal-0-1":  {
+                       "title":  "A call to a group",
+                       "art":  "records",
+                       "text":  "The verification message summoned a group. It does not prove a fifth person came through the gate. Compare the recovered records at the chapter terminals.",
+                       "seconds":  12.17
+                   },
+    "reveal-1-0":  {
+                       "title":  "Different origins",
+                       "art":  "terminal",
+                       "text":  "The fields have different origins. Recover the transfer audits before deciding what those origins mean.",
+                       "seconds":  8.92
+                   },
+    "reveal-1-1":  {
+                       "title":  "Before the merge",
+                       "art":  "records",
+                       "text":  "The source records existed before the merge. Reconstruct the midnight timeline and compare their provenance.",
+                       "seconds":  8.97
+                   },
+    "reveal-2-0":  {
+                       "title":  "Records and air",
+                       "art":  "panel",
+                       "text":  "The backup has enough power for records and air. The hidden evaluation circuit is a separate load. Check the service copies.",
+                       "seconds":  11
+                   },
+    "reveal-2-1":  {
+                       "title":  "Keep a route alive",
+                       "art":  "panel",
+                       "text":  "The service copies agree: isolate the evaluation bus while keeping ventilation alive. Coordinate the distant switches and honor the signed work order.",
+                       "seconds":  12.2
+                   },
+    "reveal-3-0":  {
+                       "title":  "Permission and memory",
+                       "art":  "records",
+                       "text":  "The memories, consent forms and model card describe different boundaries. Find the withdrawal receipts before combining their meaning.",
+                       "seconds":  10.86
+                   },
+    "reveal-3-1":  {
+                       "title":  "Not enrollment permission",
+                       "art":  "terminal",
+                       "text":  "Research permission was not enrollment permission. Compare the operating contract with the model and consent evidence.",
+                       "seconds":  9.43
+                   },
+    "reveal-4-0":  {
+                       "title":  "Real attendance",
+                       "art":  "register",
+                       "text":  "The release protocol needs real attendance and a valid classification. Recover the release witnesses before making the final decision.",
+                       "seconds":  10.5
+                   },
+    "reveal-4-1":  {
+                       "title":  "The last roll call",
+                       "art":  "students",
+                       "text":  "Every real student must be present. Preserve or erase the audit by choice, apply the release condition, and make the last roll call together.",
+                       "seconds":  11.83
+                   }
+}

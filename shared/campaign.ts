@@ -1,4 +1,5 @@
 import type { Evidence, Puzzle } from './types.js';
+import { extraEvidence } from './investigations.js';
 export const CHAPTERS = [
  {title:'The Fifth Name',opening:'23:59. Four students entered. Five names answered. Find out who else is on the register.',objective:'Inspect the gate register, restore reception, and reconcile the attendance count.'},
  {title:'Missing Records',opening:'The fifth record has no photograph. Its history belongs to more than one person.',objective:'Follow the records through the academic wing, laboratory, library, and hostel.'},
@@ -49,5 +50,6 @@ export const PUZZLES:Puzzle[]=[
  p('evaluation',4,'End the evaluation','block','Apply the release condition established in the operating contract.',['override'],['Mark evaluation INVALID','Mark students ABSENT','Continue evaluation'],['Mark evaluation INVALID'],['The exam is invalid because its candidate is synthetic.','The four source students owe the system no evaluation.'],'EVALUATION INVALIDATED. The Evaluator enters its final search.',['identity']),
  p('final',4,'Present together','block','Every connected student must stand at a separate attendance plate in Block C. Then confirm the final roll call.',['release'],['Present together'],['Present together'],['The amber plates are in front of this console.','Each connected player needs a different plate; rescue anyone disconnected.'],'Four students. Four names. The gates open.',['evaluation'],true)
 ];
+EVIDENCE.push(...extraEvidence());
 export const puzzleById=(id:string)=>PUZZLES.find(p=>p.id===id);
 export const evidenceById=(id:string)=>EVIDENCE.find(e=>e.id===id);

@@ -1,22 +1,27 @@
+import { move } from '../../../shared/movement.js';
+import { InvestigationDirector } from './investigations.js';
 import { CHAPTERS, EVIDENCE, PUZZLES, puzzleById } from '../../../shared/campaign.js';
 import { canStand, generateWorld, lineOfSight, pathfind, random } from '../../../shared/world.js';
 import { EMPTY_INPUT, TILE, type Action, type Checkpoint, type Input, type Item, type Player, type Snapshot, type Vec, type World } from '../../../shared/types.js';
 export const distance=(a:Vec,b:Vec)=>Math.hypot(a.x-b.x,a.y-b.y);
 export class Game {
- world:World; state:Snapshot; inputs=new Map<string,Input>(); lastInput=new Map<string,number>(); dirty=true; time=0; private rng:()=>number; private path:Vec[]=[]; private aiClock=0; private lostAt=0; private destination:Vec; private nextEvent=70; private noise:Vec|null=null; private actionAt=new Map<string,number>(); private animationUntil=new Map<string,number>(); private velocity=new Map<string,Vec>(); hints=new Map<string,number>();
+ world:World; state:Snapshot; director:InvestigationDirector; inputs=new Map<string,Input>(); lastInput=new Map<string,number>(); dirty=true; time=0; private rng:()=>number; private path:Vec[]=[]; private aiClock=0; private lostAt=0; private destination:Vec; private nextEvent=70; private noise:Vec|null=null; private actionAt=new Map<string,number>(); private animationUntil=new Map<string,number>(); private velocity=new Map<string,Vec>(); hints=new Map<string,number>();
  constructor(seed:number,host:string,code:string,checkpoint?:Checkpoint){
   this.world=generateWorld(seed);this.rng=random(seed);this.destination={x:18.5*TILE,y:15.5*TILE};
-  this.state={tick:0,phase:'lobby',players:[],host,chapter:checkpoint?.chapter??0,solved:[...(checkpoint?.solved??[])],evidence:[...(checkpoint?.evidence??[])],doors:[],collected:[],drops:[],enemy:{...this.destination,state:'patrol',target:null,angle:0},event:null,switches:{},message:CHAPTERS[checkpoint?.chapter??0].opening,decision:checkpoint?.decision??null,elapsed:0,checkpointCode:code};
+  this.state={tick:0,phase:'lobby',players:[],host,chapter:checkpoint?.chapter??0,solved:[...(checkpoint?.solved??[])],evidence:[...(checkpoint?.evidence??[])],doors:[],collected:[],drops:[],enemy:{...this.destination,state:'patrol',target:null,angle:0},event:null,switches:{},message:CHAPTERS[checkpoint?.chapter??0].opening,decision:checkpoint?.decision??null,elapsed:0,checkpointCode:code,time:0,investigation:null,revelations:[],presentation:null,waitingForTeam:false};
+  this.director=new InvestigationDirector(this,v=>{this.noise={x:v.x,y:v.y};},checkpoint?.investigation);
  }
  addPlayer(id:string,name:string){if(this.state.players.length>=4)throw new Error('A room cannot exceed the maximum of four players.');const slot=this.state.players.length;const p:Player={id,name,slot,x:this.world.spawn.x+(slot%2)*48,y:this.world.spawn.y+Math.floor(slot/2)*48,connected:true,ready:false,status:'active',angle:-Math.PI/2,facing:-Math.PI/2,battery:100,stamina:100,inventory:['battery','decoy'],moving:false,sprinting:false,light:true,micMuted:true,voiceJoined:false,animation:'idle',safeUntil:this.time+12};this.state.players.push(p);this.velocity.set(id,{x:0,y:0});return p;}
- start(){if(this.state.players.length<2||this.state.players.length>4||!this.state.players.every(p=>p.connected&&p.ready))return false;if(this.state.phase!=='lobby')return false;this.state.phase='playing';this.dirty=true;return true;}
- setInput(id:string,input:Input){if(!input||![input.x,input.y,input.angle,input.seq].every(Number.isFinite))return;this.inputs.set(id,{x:Math.max(-1,Math.min(1,input.x)),y:Math.max(-1,Math.min(1,input.y)),angle:input.angle%(Math.PI*2),sprint:input.sprint===true,light:input.light===true,seq:input.seq});this.lastInput.set(id,this.time);}
- checkpoint():Checkpoint{return {version:1,seed:this.world.seed,chapter:this.state.chapter,solved:[...this.state.solved],evidence:[...this.state.evidence],decision:this.state.decision,complete:this.state.phase==='won',savedAt:new Date().toISOString()};}
+ start(){if(this.state.players.length<2||this.state.players.length>4||!this.state.players.every(p=>p.connected&&p.ready))return false;if(this.state.phase!=='lobby')return false;this.state.phase='playing';this.director.start();this.dirty=true;return true;}
+ setInput(id:string,input:Input){if(!input||![input.x,input.y,input.angle,input.seq].every(Number.isFinite))return;if(input.seq<(this.inputs.get(id)?.seq??-1))return;this.inputs.set(id,{x:Math.max(-1,Math.min(1,input.x)),y:Math.max(-1,Math.min(1,input.y)),angle:input.angle%(Math.PI*2),sprint:input.sprint===true,light:input.light===true,seq:input.seq});this.lastInput.set(id,this.time);}
+ checkpoint():Checkpoint{return {version:1,seed:this.world.seed,chapter:this.state.chapter,solved:[...this.state.solved],evidence:[...this.state.evidence],decision:this.state.decision,complete:this.state.phase==='won',savedAt:new Date().toISOString(),investigation:this.director.save()};}
  retry(){if(this.state.phase!=='defeat')return false;this.state.phase='playing';this.state.doors=[];for(const p of this.state.players){p.status='active';p.x=this.world.spawn.x+p.slot*24;p.y=this.world.spawn.y;this.velocity.set(p.id,{x:0,y:0});p.battery=100;p.stamina=100;p.safeUntil=this.time+15;p.animation='rescued';}this.state.enemy={x:18.5*TILE,y:15.5*TILE,state:'patrol',target:null,angle:0};this.path=[];this.state.message='Checkpoint restored. All evidence and deductions are preserved.';return true;}
- action(id:string,a:Action):{ok:boolean;error?:string;puzzle?:string;hint?:string}{
+ action(id:string,a:Action):{ok:boolean;error?:string;puzzle?:string;hint?:string;investigation?:string;recovered?:boolean}{
   const p=this.state.players.find(p=>p.id===id);const fail=(error:string)=>({ok:false,error});
   if(!p||!p.connected||this.state.phase!=='playing')return fail('The session is not active.');
   if(this.time-(this.actionAt.get(id)??-10)<.2)return fail('Wait a moment.');this.actionAt.set(id,this.time);
+  const directed=this.director.action(p,a);if(directed)return directed;
+  if(this.state.presentation||this.state.waitingForTeam)return fail('Wait for the shared briefing or a second connected student.');
   if(p.status==='captured')return fail('Your signal is disconnected. A teammate must release containment in reception.');
   if(a.kind==='hide'){
    if(p.status==='hidden'){p.status='active';p.animation='idle';return {ok:true};}
@@ -32,6 +37,9 @@ export class Game {
   const o=this.world.objects.find(o=>o.id===a.target);if(!o||distance(p,o)>76||!lineOfSight(this.world,p,o,this.state.doors.filter(id=>id!==o.id)))return fail('Move closer to interact.');
   if(o.chapter>this.state.chapter)return fail('This mechanism is waiting for an earlier investigation.');
   p.animation='interact';this.animationUntil.set(id,this.time+.6);
+  if(o.id.startsWith('gather-')||o.id==='campus-map')return {ok:true};
+  const investigated=this.director.inspect(p,o,a);if(investigated)return investigated;
+  if(a.kind==='mission-solve')return fail('This is not an investigation container.');
   if(o.kind==='evidence'||o.kind==='map'){
    const ref=o.ref??'map';if(!this.state.evidence.includes(ref)){this.state.evidence.push(ref);this.dirty=true;this.state.message=`Evidence shared: ${o.label}`;}return {ok:true};
   }
@@ -59,7 +67,8 @@ export class Game {
    if(!Array.isArray(a.answer)||a.answer.length!==puzzle.answer.length||a.answer.some((s,i)=>s!==puzzle.answer[i])){this.noise={x:p.x,y:p.y};this.state.message='The terminal rejects the reconstruction. Its alarm carries down the corridor.';return fail('That reconstruction contradicts the evidence. Review the records and try again.');}
    this.state.solved.push(puzzle.id);this.state.message=puzzle.success;this.dirty=true;
    if(puzzle.id==='evaluation'){this.noise={x:p.x,y:p.y};this.state.event={kind:'alarm',until:this.time+25,text:'Final review alarm • the Evaluator is approaching Block C'};}
-   if(PUZZLES.filter(q=>q.chapter===this.state.chapter).every(q=>this.state.solved.includes(q.id))){if(this.state.chapter===4){this.state.phase='won';this.state.enemy.state='return';this.state.message=this.ending();}else{this.state.chapter++;this.state.message=CHAPTERS[this.state.chapter].opening;for(const student of this.state.players){student.battery=Math.max(65,student.battery);student.safeUntil=this.time+12;}}}return {ok:true};
+   // Chapter advancement is gated by both investigation rounds and a living, regrouped team.
+   return {ok:true};
   }
   if(o.kind==='hide')return this.hideDirect(p,o);
   if(o.kind==='item'){if(this.state.collected.includes(o.id))return fail('Already collected.');if(p.inventory.length>=3)return fail('Your bag holds three items. Use or drop one first.');p.inventory.push(o.ref as Item);this.state.collected.push(o.id);p.animation='pickup';return {ok:true};}
@@ -72,22 +81,19 @@ export class Game {
  private hideDirect(p:Player,o:Vec){if(p.status==='hidden'){p.status='active';return {ok:true};}if(this.state.enemy.state==='chase'&&this.state.enemy.target===p.id&&distance(p,this.state.enemy)<220)return {ok:false,error:'Break line of sight before hiding.'};p.status='hidden';p.light=false;p.animation='hide';return {ok:true};}
  ending(){if(this.state.decision==='erase')return 'THE QUIET EXIT — Four names leave the register. The experiment is erased, and so is the evidence. You escaped together. The institution will call it a power failure.';if(['letter','audit','photo'].every(e=>this.state.evidence.includes(e)))return 'THE WITNESSES — Four students step into the rain. The archive survives: the predictions, the harm, and the names of the people behind the data. This time, everyone is heard.';return 'FOUR PRESENT — The artificial identity is revoked. The audit survives. As dawn reaches the gate, the system counts four students leaving. Present together. Free together.';}
  tick(dt:number){
-  this.time+=dt;this.state.tick++;if(this.state.phase!=='playing')return;this.state.elapsed+=dt;
+  this.time+=dt;this.state.time=this.time;this.state.tick++;if(this.state.phase!=='playing')return;this.state.elapsed+=dt;
+  if(this.director.update(dt)){for(const p of this.state.players){this.velocity.set(p.id,{x:0,y:0});p.moving=false;p.sprinting=false;p.vx=0;p.vy=0;}return;}
   for(const p of this.state.players){const input=this.time-(this.lastInput.get(p.id)??-10)<.3?(this.inputs.get(p.id)??EMPTY_INPUT):{...EMPTY_INPUT,x:0,y:0,angle:p.angle,light:p.light};p.moving=false;p.sprinting=false;
    if(!p.connected||p.status==='captured'){this.velocity.set(p.id,{x:0,y:0});continue;}
-   p.angle=input.angle;if(p.status==='hidden'){this.velocity.set(p.id,{x:0,y:0});p.battery=Math.min(100,p.battery+dt*.9);continue;}
+   p.inputSeq=input.seq;p.angle=input.angle;if(p.status==='hidden'){this.velocity.set(p.id,{x:0,y:0});p.battery=Math.min(100,p.battery+dt*.9);continue;}
    p.light=input.light&&p.battery>0;p.battery=Math.max(0,Math.min(100,p.battery+dt*(p.light?-.22:.75)));
-   const length=Math.hypot(input.x,input.y),running=input.sprint&&p.stamina>2&&length>.05,speed=running?182:112,targetSpeed=speed*Math.min(1,length),targetX=length>.05?input.x/length*targetSpeed:0,targetY=length>.05?input.y/length*targetSpeed:0,velocity=this.velocity.get(p.id)??{x:0,y:0};
-   let dvx=targetX-velocity.x,dvy=targetY-velocity.y,distance=Math.hypot(dvx,dvy),maxChange=(length>.05?1000:1400)*dt;if(distance>maxChange){dvx*=maxChange/distance;dvy*=maxChange/distance;}velocity.x+=dvx;velocity.y+=dvy;
-   const dx=velocity.x*dt,dy=velocity.y*dt,steps=Math.max(1,Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))/4)),stepX=dx/steps,stepY=dy/steps,startX=p.x,startY=p.y;
-   for(let step=0;step<steps;step++){if(stepX!==0){if(canStand(this.world,p.x+stepX,p.y,this.state.doors))p.x+=stepX;else velocity.x=0;}if(stepY!==0){if(canStand(this.world,p.x,p.y+stepY,this.state.doors))p.y+=stepY;else velocity.y=0;}}
-   const movedX=p.x-startX,movedY=p.y-startY;p.moving=Math.hypot(movedX,movedY)>Math.max(.2,dt*4);if(p.moving)p.facing=Math.atan2(movedY,movedX);p.sprinting=p.moving&&running;this.velocity.set(p.id,velocity);
-   p.stamina=Math.max(0,Math.min(100,p.stamina+dt*(p.sprinting?-19:12)));
+   const v=this.velocity.get(p.id)??{x:0,y:0},motion={...p,vx:v.x,vy:v.y};
+   move(this.world,motion,input,dt,this.state.doors);Object.assign(p,motion);this.velocity.set(p.id,{x:motion.vx,y:motion.vy});
    if(this.time>(this.animationUntil.get(p.id)??0))p.animation=p.moving?(p.sprinting?'run':'walk'):'idle';
   }
   this.updateEnemy(dt);
   if(this.state.event&&this.time>this.state.event.until)this.state.event=null;
-  if(this.time>this.nextEvent){const kind=['blackout','announcement','flicker','telephone'][Math.floor(this.rng()*4)];const messages:Record<string,string>={blackout:'Backup failure • stay close and conserve your flashlights',announcement:'“Evacuation complete. Remaining students: five.”',flicker:'Voltage fluctuation • the lights are failing',telephone:'A telephone rings in an empty office'};this.state.event={kind,until:this.time+10,text:messages[kind]};this.nextEvent=this.time+60+this.rng()*65;}
+  if(this.time>this.nextEvent&&!this.state.event){const kind=['blackout','announcement','flicker','telephone'][Math.floor(this.rng()*4)];const messages:Record<string,string>={blackout:'Backup failure • stay close and conserve your flashlights',announcement:'“Evacuation complete. Remaining students: five.”',flicker:'Voltage fluctuation • the lights are failing',telephone:'A telephone rings in an empty office'};this.state.event={kind,until:this.time+10,text:messages[kind]};this.nextEvent=this.time+60+this.rng()*65;}
   if(this.state.players.some(p=>p.connected)&&this.state.players.every(p=>!p.connected||p.status==='captured')){this.state.phase='defeat';this.state.message='All active signals lost. Your evidence remains at the checkpoint.';}
  }
  private updateEnemy(dt:number){
