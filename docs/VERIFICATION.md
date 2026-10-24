@@ -8,7 +8,8 @@ The gameplay changes were verified locally; no URL was published and no deployme
 - `npm run typecheck`: client and server TypeScript checks passed.
 - `npm run build`: client and server TypeScript checks passed, and both production builds completed.
 - `npm start`: the production server started locally; `/health` returned `ok: true` and the landing page returned HTTP 200.
-- Walking visual check: a two-player Chromium session entered the actual Phaser game, moved the local player with keyboard input, and captured eight consecutive in-game frames plus an idle frame. The student sheets were also inspected directly to verify alternating articulated arm/leg poses. The 60 FPS gait-threshold failure was reproduced in code and fixed; the check is a local visual regression, not a human evaluation.
+- Walking visual check: a two-player Chromium session entered the Phaser game, held keyboard input for 1.2 seconds, and sampled the actual Phaser sprite and prediction on 92 rendered frames. All eight gait poses appeared; average sprite-to-prediction distance was 0.24 world pixels and maximum was 1.29 pixels. This specifically checks client response, not internet-latency performance.
+- Remote rendering now extrapolates authoritative velocity for at most 50 ms past each 10 Hz snapshot, then blends toward the next authoritative position.
 - `npm run test:browser` and `npx tsx scripts/mission-browser-test.ts`: both returned `PASS` with no browser console or page errors.
 - The multiplayer browser run used four local Chromium clients to exercise the mission loop (clue deductions, regroup revelations, chapter puzzles, chapter transition, and reconnect) and voice controls/peer cleanup. It used test-assisted travel/positioning, fake microphones, and a local server; it is not a four-human playthrough or an internet multiplayer test.
 
