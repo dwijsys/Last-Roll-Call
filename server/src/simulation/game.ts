@@ -13,7 +13,16 @@ export class Game {
  }
  addPlayer(id:string,name:string){if(this.state.players.length>=4)throw new Error('A room cannot exceed the maximum of four players.');const slot=this.state.players.length;const p:Player={id,name,slot,x:this.world.spawn.x+(slot%2)*48,y:this.world.spawn.y+Math.floor(slot/2)*48,connected:true,ready:false,status:'active',angle:-Math.PI/2,facing:-Math.PI/2,battery:100,stamina:100,inventory:['battery','decoy'],moving:false,sprinting:false,light:true,micMuted:true,voiceJoined:false,animation:'idle',safeUntil:this.time+12};this.state.players.push(p);this.velocity.set(id,{x:0,y:0});return p;}
  start(){if(this.state.players.length<2||this.state.players.length>4||!this.state.players.every(p=>p.connected&&p.ready))return false;if(this.state.phase!=='lobby')return false;this.state.phase='playing';this.director.start();this.dirty=true;return true;}
- setInput(id:string,input:Input){if(!input||![input.x,input.y,input.angle,input.seq].every(Number.isFinite))return;if(input.seq<(this.inputs.get(id)?.seq??-1))return;this.inputs.set(id,{x:Math.max(-1,Math.min(1,input.x)),y:Math.max(-1,Math.min(1,input.y)),angle:input.angle%(Math.PI*2),sprint:input.sprint===true,light:input.light===true,seq:input.seq});this.lastInput.set(id,this.time);}
+ private inputFrames=new Map<string,Input[]>();
+ private inputCredit=new Map<string,number>();
+ clearInput(id:string){this.inputs.delete(id);this.lastInput.delete(id);this.inputFrames.delete(id);this.inputCredit.delete(id);this.velocity.set(id,{x:0,y:0});const p=this.state.players.find(p=>p.id===id);if(p){p.inputSeq=-1;p.vx=0;p.vy=0;p.moving=false;p.sprinting=false;}}
+ setInput(id:string,input:Input){
+  if(!input||![input.x,input.y,input.angle,input.seq].every(Number.isFinite)||!Number.isSafeInteger(input.seq))return;
+  if(input.seq<=(this.inputs.get(id)?.seq??-1))return;
+  const clean:Input={x:Math.max(-1,Math.min(1,input.x)),y:Math.max(-1,Math.min(1,input.y)),angle:input.angle%(Math.PI*2),sprint:input.sprint===true,light:input.light===true,seq:input.seq,fixed:input.fixed===true};
+  this.inputs.set(id,clean);this.lastInput.set(id,this.time);
+  if(clean.fixed){const queue=this.inputFrames.get(id)??[];queue.push(clean);if(queue.length>12)queue.shift();this.inputFrames.set(id,queue);}
+ }
  checkpoint():Checkpoint{return {version:1,seed:this.world.seed,chapter:this.state.chapter,solved:[...this.state.solved],evidence:[...this.state.evidence],decision:this.state.decision,complete:this.state.phase==='won',savedAt:new Date().toISOString(),investigation:this.director.save()};}
  retry(){if(this.state.phase!=='defeat')return false;this.state.phase='playing';this.state.doors=[];for(const p of this.state.players){p.status='active';p.x=this.world.spawn.x+p.slot*24;p.y=this.world.spawn.y;this.velocity.set(p.id,{x:0,y:0});p.battery=100;p.stamina=100;p.safeUntil=this.time+15;p.animation='rescued';}this.state.enemy={x:18.5*TILE,y:15.5*TILE,state:'patrol',target:null,angle:0};this.path=[];this.state.message='Checkpoint restored. All evidence and deductions are preserved.';return true;}
  action(id:string,a:Action):{ok:boolean;error?:string;puzzle?:string;hint?:string;investigation?:string;recovered?:boolean}{
@@ -123,13 +132,19 @@ export class Game {
  ending(){if(this.state.decision==='erase')return 'THE QUIET EXIT — Four names leave the register. The experiment is erased, and so is the evidence. You escaped together. The institution will call it a power failure.';if(['letter','audit','photo'].every(e=>this.state.evidence.includes(e)))return 'THE WITNESSES — Four students step into the rain. The archive survives: the predictions, the harm, and the names of the people behind the data. This time, everyone is heard.';return 'FOUR PRESENT — The artificial identity is revoked. The audit survives. As dawn reaches the gate, the system counts four students leaving. Present together. Free together.';}
  tick(dt:number){
   this.time+=dt;this.state.time=this.time;this.state.tick++;if(this.state.phase!=='playing')return;this.state.elapsed+=dt;
-  if(this.director.update(dt)){for(const p of this.state.players){this.velocity.set(p.id,{x:0,y:0});p.moving=false;p.sprinting=false;p.vx=0;p.vy=0;}return;}
+  if(this.director.update(dt)){for(const p of this.state.players){this.inputFrames.delete(p.id);this.inputCredit.delete(p.id);p.inputSeq=this.inputs.get(p.id)?.seq??p.inputSeq;this.velocity.set(p.id,{x:0,y:0});p.moving=false;p.sprinting=false;p.vx=0;p.vy=0;}return;}
   for(const p of this.state.players){const input=this.time-(this.lastInput.get(p.id)??-10)<.3?(this.inputs.get(p.id)??EMPTY_INPUT):{...EMPTY_INPUT,x:0,y:0,angle:p.angle,light:p.light};p.moving=false;p.sprinting=false;
-   if(!p.connected||p.status==='captured'){this.velocity.set(p.id,{x:0,y:0});continue;}
-   p.inputSeq=input.seq;p.angle=input.angle;if(p.status==='hidden'){this.velocity.set(p.id,{x:0,y:0});p.battery=Math.min(100,p.battery+dt*.9);continue;}
+   if(!p.connected||p.status==='captured'){this.inputFrames.delete(p.id);this.inputCredit.delete(p.id);this.velocity.set(p.id,{x:0,y:0});p.vx=0;p.vy=0;p.inputSeq=this.inputs.get(p.id)?.seq??p.inputSeq;continue;}
+   p.angle=input.angle;if(p.status==='hidden'){this.inputFrames.delete(p.id);this.inputCredit.delete(p.id);p.inputSeq=this.inputs.get(p.id)?.seq??p.inputSeq;this.velocity.set(p.id,{x:0,y:0});p.vx=0;p.vy=0;p.battery=Math.min(100,p.battery+dt*.9);continue;}
    p.light=input.light&&p.battery>0;p.battery=Math.max(0,Math.min(100,p.battery+dt*(p.light?-.22:.75)));
    const v=this.velocity.get(p.id)??{x:0,y:0},motion={...p,vx:v.x,vy:v.y};
-   move(this.world,motion,input,dt,this.state.doors);Object.assign(p,motion);this.velocity.set(p.id,{x:motion.vx,y:motion.vy});
+   if(this.inputs.get(p.id)?.fixed){
+    const queue=this.inputFrames.get(p.id)??[];let credit=Math.min(.1,(this.inputCredit.get(p.id)??0)+dt),travel=0;
+    while(queue.length&&credit+1e-9>=1/60){const command=queue.shift()!,x=motion.x,y=motion.y;move(this.world,motion,command,1/60,this.state.doors);travel+=Math.hypot(motion.x-x,motion.y-y);motion.inputSeq=command.seq;motion.angle=command.angle;credit-=1/60;}
+    this.inputCredit.set(p.id,credit);motion.moving=travel>.01;
+    if(this.time-(this.lastInput.get(p.id)??0)>.3){motion.vx=0;motion.vy=0;motion.sprinting=false;}
+   }else{move(this.world,motion,input,dt,this.state.doors);motion.inputSeq=input.seq;}
+   Object.assign(p,motion);this.velocity.set(p.id,{x:motion.vx,y:motion.vy});
    if(this.time>(this.animationUntil.get(p.id)??0))p.animation=p.moving?(p.sprinting?'run':'walk'):'idle';
   }
   this.updateEnemy(dt);this.updateRescue(dt);
