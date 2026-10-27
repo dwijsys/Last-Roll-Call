@@ -1,0 +1,38 @@
+/* Shared hierarchy and readable text, without replacing the cinematic palette. */
+button[aria-busy="true"]{opacity:.65;cursor:progress}
+#chat-messages{overflow-anchor:none}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #d5be82;outline-offset:3px}
+.lobby-brief p,.ready-help span,.lobby-start>small{font-size:12px;line-height:1.55}
+.lobby-foot>span{font-size:11px}.lobby-foot code{font-size:12px}
+.mission{max-width:390px}.mission p{font-size:12px}
+#guidance-task{font-size:13px;line-height:1.5}#waypoint{font-size:10px;line-height:1.5}
+.hud-tools button,.lead-actions button{font-size:10px;min-height:34px}
+.teammate{font-size:12px}.teammate small{font-size:9px;line-height:1.5}
+.teammates{width:210px;top:335px}.teammate>span{max-width:100px}
+.vitals>span{font-size:10px}.vitals label{font-size:9px}.controls-hint{font-size:9px}
+.team-status{display:contents}
+body:not(.touch) #event-banner{top:auto;bottom:calc(24% + 60px);max-width:min(430px,75vw);font-size:12px;line-height:1.5}
+body:not(.touch) #rescue-progress{top:auto;bottom:calc(24% + 44px)}
+.minimal-info p{font-size:13px;line-height:1.5}
+.modal h2{font-size:32px}.modal>p{line-height:1.65}.modal-top .eyebrow{line-height:1.5}
+.modal-backdrop{animation:panel-in .14s ease-out}
+@keyframes panel-in{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.modal-backdrop{animation:none}*{scroll-behavior:auto!important}}
+.touch .mission{width:min(310px,46vw);max-height:calc(100dvh - 180px);overflow:auto;pointer-events:auto;padding-right:5px;scrollbar-width:thin}
+.touch #guidance-task{font-size:11px;line-height:1.45}.touch #waypoint{font-size:9px;line-height:1.4}
+.touch .mission .lead-progress{font-size:10px;line-height:1.4}
+.touch .hud-tools{max-width:48vw;gap:5px}.touch .hud-tools button{font-size:9px;min-height:34px;padding:8px}
+.touch .lead-actions button{font-size:10px;min-height:36px}
+.touch .team-status{position:absolute;top:112px;right:20px;width:min(280px,43vw);display:flex;flex-direction:column;gap:7px}
+.touch .team-status .teammates{position:static;width:100%;display:grid;grid-template-columns:1fr 1fr;margin:0}
+.touch .teammate{font-size:10px}.touch .teammate small{font-size:8px}
+.touch .team-status #event-banner{position:static;transform:none;max-width:none;font-size:10px;line-height:1.5;padding:8px 10px;order:-2}
+.touch .team-status #rescue-progress{position:static;transform:none;width:100%;order:-1}
+.touch .team-status:has(#event-banner:not(:empty)) .teammates{display:none}
+.touch[data-hud="minimal"] .team-status{top:140px}
+.touch[data-hud="minimal"] .team-status .teammates{display:none}
+.touch .minimal-info p{font-size:11px}.touch .minimal-info{max-width:min(310px,calc(100vw - 215px))}
+.touch .lobby-brief p{font-size:11px}.touch .lobby-foot>span{font-size:10px}.touch .lobby-foot code{font-size:10px}
+.touch .vitals>span{font-size:9px}.touch .vitals label{font-size:8px}
+.touch .touch-actions button{font-size:10px}
+@media(max-width:720px){.shell .header-right{font-size:0;gap:0}.shell .header-right .live-dot{display:none}.shell .header-right button{font-size:16px}.lobby-heading h2{font-size:26px}.room-code-box{padding:10px}.room-code-box>span{letter-spacing:.5px}}

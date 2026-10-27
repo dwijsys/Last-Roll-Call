@@ -1,3 +1,4 @@
+import type {Player} from '../../shared/types';
 export const WALK_CYCLE_DISTANCE=56;
 export const RUN_CYCLE_DISTANCE=76;
 const MOVEMENT_THRESHOLD=8;
@@ -21,8 +22,16 @@ export class Gait {
   this.row=facingRow(angle,this.row);
   if(speed>135)this.running=sprinting;else if(speed<125)this.running=false;
   const previous=this.phase;this.stepped=false;
-  if(distance>0&&distance<20)this.phase=(this.phase+distance/(this.running?RUN_CYCLE_DISTANCE:WALK_CYCLE_DISTANCE))%1;
+  if(speed>=MOVEMENT_THRESHOLD&&distance>0&&distance<20)this.phase=(this.phase+distance/(this.running?RUN_CYCLE_DISTANCE:WALK_CYCLE_DISTANCE))%1;
   this.stepped=speed>=MOVEMENT_THRESHOLD&&(this.phase<previous||(previous<.5&&this.phase>=.5));
   return this.row*17+(speed<MOVEMENT_THRESHOLD?0:(this.running?9:1)+Math.floor(this.phase*8));
  }
+}
+
+/** Moving students keep their articulated gait; a stationary action must not skate across the floor. */
+export function actionFrame(player:Player,row:number,speed:number){
+ let action=-1;
+ if(speed<MOVEMENT_THRESHOLD){if(player.animation==='interact')action=9;if(player.animation==='pickup')action=10;if(player.animation==='use')action=11;if(player.animation==='rescued')action=14;}
+ if(player.status==='hidden')action=12;if(player.status==='captured')action=13;if(!player.connected)action=15;
+ return action<0?null:[0,0,3,1,1,1,2,0][row]*16+action;
 }

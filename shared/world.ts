@@ -59,8 +59,17 @@ export function generateWorld(seed:number):World {
  for(const id of ['courtyard','lab','library','hostel','block']){const z=w.zones.find(z=>z.id===id)!;w.objects.push({id:'gather-'+id,kind:'map',label:z.name+' assembly point',chapter:0,x:(z.x+15.5)*TILE,y:(z.y+12.5)*TILE});}
  return w;
 }
-export function passable(w:World,x:number,y:number,doors:string[]=[]):boolean {const tx=Math.floor(x/TILE),ty=Math.floor(y/TILE);if(tx<0||ty<0||tx>=w.width||ty>=w.height||w.solid[ty*w.width+tx])return false;return !w.objects.some(o=>o.kind==='door'&&doors.includes(o.id)&&Math.abs(o.x-x)<19&&Math.abs(o.y-y)<19);}
-export function canStand(w:World,x:number,y:number,doors:string[]=[]){return [[-8,-6],[8,-6],[-8,6],[8,6]].every(([dx,dy])=>passable(w,x+dx,y+dy,doors));}
+// World object topology is immutable during a match. Cache references, not door state:
+// openings/lockdowns still take effect immediately through the supplied ID list.
+const doorIndexes=new WeakMap<World,Map<string,Vec>>();
+export function passable(w:World,x:number,y:number,doors:string[]=[]):boolean {
+ const tx=Math.floor(x/TILE),ty=Math.floor(y/TILE);if(tx<0||ty<0||tx>=w.width||ty>=w.height||w.solid[ty*w.width+tx])return false;
+ if(!doors.length)return true;
+ let index=doorIndexes.get(w);if(!index){index=new Map(w.objects.filter(o=>o.kind==='door').map(o=>[o.id,o]));doorIndexes.set(w,index);}
+ for(const id of doors){const door=index.get(id);if(door&&Math.abs(door.x-x)<19&&Math.abs(door.y-y)<19)return false;}
+ return true;
+}
+export function canStand(w:World,x:number,y:number,doors:string[]=[]){return passable(w,x-8,y-6,doors)&&passable(w,x+8,y-6,doors)&&passable(w,x-8,y+6,doors)&&passable(w,x+8,y+6,doors);}
 export function lineOfSight(w:World,a:Vec,b:Vec,doors:string[]=[]){const n=Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/12);for(let i=1;i<n;i++)if(!passable(w,a.x+(b.x-a.x)*i/n,a.y+(b.y-a.y)*i/n,doors))return false;return true;}
 export function pathfind(w:World,a:Vec,b:Vec,doors:string[]=[]):Vec[]{const sx=Math.floor(a.x/TILE),sy=Math.floor(a.y/TILE),tx=Math.floor(b.x/TILE),ty=Math.floor(b.y/TILE),start=sy*w.width+sx,goal=ty*w.width+tx;const q=[start],prev=new Map<number,number>([[start,-1]]);for(let i=0;i<q.length;i++){const k=q[i];if(k===goal)break;const x=k%w.width,y=Math.floor(k/w.width);for(const [dx,dy] of [[0,1],[1,0],[0,-1],[-1,0]]){const nx=x+dx,ny=y+dy,n=ny*w.width+nx;if(!prev.has(n)&&passable(w,(nx+.5)*TILE,(ny+.5)*TILE,doors)){prev.set(n,k);q.push(n);}}}if(!prev.has(goal))return[];const path:Vec[]=[];let k=goal;while(k!==start){path.push({x:(k%w.width+.5)*TILE,y:(Math.floor(k/w.width)+.5)*TILE});k=prev.get(k)!;}return path.reverse();}
 export function validateWorld(w:World):string[]{const issues:string[]=[];for(const o of w.objects){if(!passable(w,o.x,o.y))issues.push(`${o.id} is blocked`);else if(!pathfind(w,w.spawn,o).length&&Math.hypot(w.spawn.x-o.x,w.spawn.y-o.y)>32)issues.push(`${o.id} is unreachable`);}return issues;}

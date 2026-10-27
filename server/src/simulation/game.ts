@@ -31,7 +31,7 @@ export class Game {
   if(this.time-(this.actionAt.get(id)??-10)<.2)return fail('Wait a moment.');this.actionAt.set(id,this.time);
   const directed=this.director.action(p,a);if(directed)return directed;
   if(this.state.presentation||this.state.waitingForTeam)return fail('Wait for the shared briefing or a second connected student.');
-  if(p.status==='captured')return fail('Your signal is disconnected. A teammate must release containment in reception.');
+  if(p.status==='captured')return fail('You are captured. A teammate must reach your last known location and hold a rescue nearby.');
   if(a.kind==='interact'&&a.target?.startsWith('revive:')){
    if(p.status!=='active')return fail('Only an active teammate can restore a signal.');
    const target=this.state.players.find(player=>player.id===a.target!.slice('revive:'.length));
@@ -167,7 +167,14 @@ export class Game {
    }
    this.path=pathfind(this.world,e,this.destination,this.state.doors);
   }
-  const next=this.path[0];if(next){const d=distance(e,next),speed=e.state==='chase'?142+this.state.chapter*4:73;const step=Math.min(d,speed*dt);if(d>1){e.angle=Math.atan2(next.y-e.y,next.x-e.x);e.x+=Math.cos(e.angle)*step;e.y+=Math.sin(e.angle)*step;}if(d<8)this.path.shift();}
+  // Finish each path segment before turning. A cached route is still subject to
+  // live door collisions, including doors closed since the last AI search.
+  if(!this.path.length&&Math.floor(e.x/TILE)===Math.floor(this.destination.x/TILE)&&Math.floor(e.y/TILE)===Math.floor(this.destination.y/TILE)&&distance(e,this.destination)>1)this.path.push({...this.destination});
+  let remaining=(e.state==='chase'?142+this.state.chapter*4:73)*dt;
+  while(this.path.length&&remaining>0){const next=this.path[0],d=distance(e,next);if(d<.01){this.path.shift();continue;}const step=Math.min(d,remaining),angle=Math.atan2(next.y-e.y,next.x-e.x),x=e.x+Math.cos(angle)*step,y=e.y+Math.sin(angle)*step;
+   if(!canStand(this.world,x,y,this.state.doors)){this.path=[];this.aiClock=0;break;}
+   e.angle=angle;e.x=x;e.y=y;remaining-=step;if(step===d)this.path.shift();
+  }
   for(const p of this.state.players)if(p.connected&&p.status==='active'&&p.safeUntil<this.time&&distance(e,p)<24&&lineOfSight(this.world,e,p,this.state.doors)){this.capture(p);break;}
  }
  capture(p:Player){if(this.state.rescue&&(this.state.rescue.rescuerId===p.id||this.state.rescue.targetId===p.id))this.state.rescue=null;p.status='captured';p.animation='captured';this.velocity.set(p.id,{x:0,y:0});p.vx=0;p.vy=0;p.moving=false;p.sprinting=false;this.state.enemy.state='investigate';this.state.enemy.target=null;this.destination={x:p.x,y:p.y};this.path=[];this.lostAt=this.time;this.state.message=`${p.name} has been captured! Find and rescue your teammate.`;}

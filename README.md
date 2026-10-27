@@ -108,11 +108,13 @@ In a second terminal, with the production server still running:
 ```powershell
 npm run test:browser
 npm run test:systems
+npm run test:polish
+npm run profile -- current
 ```
 
 Browser tests use installed Chrome at `C:/Program Files/Google/Chrome/Application/chrome.exe`. Set `CHROME_PATH` for a different executable. The browser suites start isolated local servers and checkpoint stores. Screenshots and results are written to ignored `test-results/`. Build before running tests: integration checks verify the actual production HTML/assets as well as health and SPA fallback.
 
-See [verification and limits](docs/VERIFICATION.md), [art sources and generation](docs/ASSETS.md), and [architecture](docs/ARCHITECTURE.md).
+See the [current polish results and limitations](docs/polish-validation.md), [verification history](docs/VERIFICATION.md), [art sources and generation](docs/ASSETS.md), and [architecture](docs/ARCHITECTURE.md).
 
 ## Remaining release work
 

@@ -136,7 +136,7 @@ export async function createApp(options:{store?:CheckpointStore;staticDir?:strin
   }
  }
  let lastTick=performance.now(),accumulator=0;
- const interval=setInterval(()=>{const now=performance.now();accumulator=Math.min(.25,accumulator+(now-lastTick)/1000);lastTick=now;const steps=Math.floor((accumulator+1e-9)/.05);accumulator-=steps*.05;for(const [code,r]of rooms){const active=r.game.state.players.some(p=>p.connected);if(active){r.lastActive=Date.now();for(let step=0;step<steps;step++)r.game.tick(.05);r.syncTick+=steps;if(r.syncTick>=2){r.syncTick%=2;broadcast(r);}}else if(Date.now()-r.lastActive>30*60*1000){rooms.delete(code);continue;}
+ const interval=setInterval(()=>{const now=performance.now();accumulator=Math.min(.25,accumulator+(now-lastTick)/1000);lastTick=now;const steps=Math.floor((accumulator+1e-9)/.05);accumulator-=steps*.05;for(const [code,r]of rooms){const active=r.game.state.players.some(p=>p.connected);if(active){r.lastActive=Date.now();for(let step=0;step<steps;step++)r.game.tick(.05);r.syncTick+=steps;if(r.syncTick>=2){r.syncTick%=2;if(r.game.state.phase==='playing')broadcast(r);}}else if(Date.now()-r.lastActive>30*60*1000){rooms.delete(code);continue;}
    finishMatch(r);
    if(r.game.dirty&&!r.saving){r.saving=true;queueSave(r).catch(()=>{}).finally(()=>r.saving=false);}
   }},50);

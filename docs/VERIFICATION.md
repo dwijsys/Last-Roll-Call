@@ -1,4 +1,4 @@
-Current multiplayer UI/session verification: [27 October 2026 report](session-validation.md). Voice-related results below are historical; voice chat and its tests have been removed.
+Current gameplay polish verification: [27 October 2026 report](polish-validation.md). Earlier multiplayer UI/session verification: [session report](session-validation.md). Voice-related results below are historical; voice chat and its tests have been removed.
 
 # Verification record — 24 October 2026
 
