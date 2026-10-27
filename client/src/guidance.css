@@ -10,30 +10,17 @@
 .lobby-start .button-row{justify-content:flex-end}
 .lobby-start #ready{min-width:150px}
 .lobby-start #start{min-width:210px}
-.voice-controls{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap}
-.voice-status{color:#a4b5a4;font:8px monospace;letter-spacing:.7px;white-space:nowrap}
-.voice-button{padding:9px 10px;font-size:8px;letter-spacing:.8px;white-space:nowrap}
-.mic-button[aria-pressed="true"]{color:#e1a38c;border-color:#b76f5a88}
-.voice-mic-status{display:inline-block;margin-left:6px;color:#b9ab7c;font:7px monospace;letter-spacing:.4px;white-space:nowrap}
-.voice-speaking{display:inline-block;margin-left:5px;color:#62766d;font-size:8px}
-.voice-speaking.is-speaking{color:#88d0a0;text-shadow:0 0 8px #88d0a0}
 #next-step{display:grid;gap:3px;margin:10px 0 7px;padding:8px 10px;border-left:1px solid #8cb9ae66;background:#0b1b1dc9}
 #next-step>span{color:#8cb9ae;font:8px monospace;letter-spacing:1px}
 #guidance-task{color:#e0d6b5;font-size:11px;font-weight:500;line-height:1.4}
 #waypoint{color:#8fa49a;font:8px monospace;letter-spacing:.5px}
 .hud-tools{max-width:min(60vw,760px);flex-wrap:wrap;justify-content:flex-end}
-.hud-voice{flex-basis:100%;padding:5px 7px;border:1px solid #9eb4a329;background:#071315d9}
 .interaction small{color:#9dc2a8;font-size:8px;letter-spacing:.7px}
 .touch .lobby-panel{margin:18px auto}
 .touch .lobby-brief{gap:12px;margin:15px 0;padding:13px}
 .touch .lobby-brief p{font-size:9px}
 .touch .lobby-actions{gap:10px}
-.touch .voice-controls{gap:4px}
-.touch .voice-button{padding:8px 6px;font-size:7px}
-.touch .voice-status{font-size:7px}
 .touch .hud-tools{max-width:56vw}
-.touch .hud-voice{gap:3px;padding:4px}
-.touch .hud-voice .voice-button{padding:7px 5px}
 .touch .mission{max-width:330px}
 @media(max-width:700px){
  .lobby-panel{width:94%;margin:12px auto}
@@ -48,15 +35,12 @@
  .player-card{min-height:230px;padding:12px 8px}
  .player-card h3{font-size:13px}
  .player-card>p{font-size:9px}
- .lobby-voice{justify-content:flex-start}
  .hud-top{align-items:flex-start;gap:8px;padding:10px}
  .mission{max-width:52vw;padding-left:10px}
  .mission h3{font-size:17px}
  .mission p{font-size:9px}
  .hud-tools{max-width:46vw;gap:4px}
  .hud-tools button{padding:8px 6px}
- .hud-voice{max-width:48vw;gap:3px}
- .voice-status{flex-basis:100%;text-align:right}
  .touch .teammates{top:180px}
 }
 @media(max-height:740px){

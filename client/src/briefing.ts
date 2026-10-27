@@ -24,14 +24,14 @@ export function illustration(art:string){
  return `<div class="brief-prop" style="--frame:${frame}"></div><div class="brief-document"><i></i><i></i><i></i><b>${art==='register'?'05':'?'}</b></div>`;
 }
 const controls=[
- ['Move and turn','WASD moves. Your character turns toward travel; aim your light with the mouse.','Use the left pad to move and the right pad to aim your flashlight.','move','W A S D'],
+ ['Move and turn','WASD / arrow keys moves. Your character turns toward travel; aim your light with the mouse.','Use the left pad to move and the right pad to aim your flashlight.','move','W A S D'],
  ['Keep a light','Press F to toggle the flashlight. Darkness restores charge; batteries refill it.','Tap FLASHLIGHT to toggle it. Darkness restores charge; batteries refill it.','light','F'],
  ['Inspect carefully','Press E near a sleeve, terminal or mechanism. Read its observation before making a deduction.','Tap INTERACT near a sleeve, terminal or mechanism. Read the observation before making a deduction.','inspect','E'],
  ['Run when it matters','Hold Shift while moving to sprint. Sprinting drains stamina and makes noise.','Hold SPRINT while moving. Sprinting drains stamina and makes noise.','run','SHIFT'],
  ['Break sight, then hide','Press Space near a cabinet. Escape the Evaluator’s sight first. Press again to leave.','Tap HIDE beside a cabinet after breaking the Evaluator’s sight. Tap again to leave.','hide','SPACE'],
  ['Use your equipment','Q uses your first supply. Open BAG to choose or drop an item. A noise lure can draw danger away.','Tap ITEM to use your first supply. Open BAG to choose or drop equipment.','equipment','Q / BAG'],
  ['Keep the evidence','Tab opens the shared journal. Your personal riddle and optional hints are in LEADS. M opens the map.','JOURNAL holds shared evidence. LEADS holds your personal riddle and optional hints. MAP shows the campus.','records','TAB / M'],
- ['Stay connected','Join Voice Chat, then control your microphone and deafen separately. Recover your clues, regroup, and rescue captured teammates at containment.','Join Voice Chat, then control your microphone and deafen separately. Recover your clues, regroup, and rescue captured teammates at containment.','students','VOICE / TEAM']
+ ['Stay connected','Open Team Chat to share observations. Recover your clues, regroup, and rescue captured teammates at their last known location.','Open Team Chat to share observations. Recover your clues, regroup, and rescue captured teammates at their last known location.','students','CHAT / TEAM']
 ];
 export function showOnboarding(touch:boolean,done:()=>void){
  const root=document.createElement('div');root.id='onboarding';document.body.append(root);let index=0;

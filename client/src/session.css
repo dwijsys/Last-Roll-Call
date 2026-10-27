@@ -1,0 +1,45 @@
+[hidden]{display:none!important}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#team-communication{position:fixed;z-index:600;top:var(--chat-top,12px);right:max(14px,env(safe-area-inset-right));pointer-events:none}
+#team-communication button,#team-chat{pointer-events:auto}
+#chat-toggle,#hud-visibility{min-height:36px;padding:9px 12px;background:#102326f2;border:1px solid #78978b88;color:#e3dec7;font:10px monospace;letter-spacing:1px}
+#chat-unread{margin-left:6px;background:#bdaa77;color:#071315;border-radius:10px;padding:2px 5px}
+#team-chat{position:absolute;right:0;top:44px;width:min(350px,calc(100vw - 28px));height:min(360px,var(--chat-height,65dvh));display:flex;flex-direction:column;background:#091719f5;border:1px solid #738b7a88;box-shadow:0 12px 40px #0009;color:#e2dfc9}
+#team-chat header{position:static;height:auto;min-height:36px;display:flex;justify-content:space-between;align-items:center;padding:4px 12px;font:10px monospace;letter-spacing:2px;flex-shrink:0}
+#chat-close{padding:4px 10px;font-size:20px}
+#chat-messages{overflow:auto;overscroll-behavior:contain;flex:1;min-height:0;padding:0 12px;touch-action:pan-y}
+#chat-messages article{padding:8px 0;border-bottom:1px solid #ffffff0c;font-size:12px;overflow-wrap:anywhere}
+#chat-messages b{color:#bcd0bd}#chat-messages time{float:right;color:#93a39a;font:10px monospace}
+#chat-messages p{margin:5px 0;line-height:1.45;white-space:pre-wrap}
+#chat-form{display:flex;gap:6px;padding:10px;flex-shrink:0}#chat-input{min-width:0;flex:1;margin:0;padding:10px;font-size:16px;letter-spacing:0;touch-action:auto}#chat-send{padding:8px;font-size:10px}
+#chat-status{margin:0;padding:0 10px 8px;color:#e1bd91;font:11px sans-serif;flex-shrink:0}
+#chat-status:empty{display:none}
+#hud-visibility{position:fixed;right:114px;top:12px;z-index:590;pointer-events:auto;min-width:100px}
+.hud-tools{padding-top:42px}
+.minimal-action,.touch-light{display:none}
+body[data-hud="minimal"] .minimal-action,.touch .touch-light{display:block}
+.shell .header-right{margin-right:95px}
+.minimal-info{display:none;position:absolute;top:14px;left:16px;max-width:min(370px,calc(100vw - 250px));padding:10px 12px;background:#091719c9;border-left:2px solid #a59b75;line-height:1.4}
+.minimal-info b{display:block;font:11px monospace;letter-spacing:1px;color:#d5c398;text-transform:uppercase}.minimal-info p{font-size:12px;margin:5px 0 0;color:#e0e5d7}
+body[data-hud="translucent"] .hud{background:none}
+body[data-hud="translucent"] .mission,body[data-hud="translucent"] #next-step,body[data-hud="translucent"] .teammate,body[data-hud="translucent"] .hud-tools button,body[data-hud="translucent"] .vitals,body[data-hud="translucent"] .inventory{background:#07131540;box-shadow:none;backdrop-filter:blur(2px)}
+body[data-hud="translucent"] .hud :is(p,span,b,small,label,h3){text-shadow:0 1px 3px #000,0 0 5px #000}
+body[data-hud="minimal"] .hud{background:none}
+body[data-hud="minimal"] :is(.mission,.zone-label,.teammates,.vitals,.inventory>span,#items,#drop-item,.controls-hint,#connection){display:none}
+body[data-hud="minimal"] .minimal-info{display:block}
+body[data-hud="minimal"] .hud-top{justify-content:flex-end}
+body[data-hud="minimal"] .hud-tools{padding-top:42px}
+body[data-hud="minimal"] .hud-tools button{font-size:9px;padding:7px;background:#071315b3}
+body[data-hud="minimal"] .hud-bottom{background:none;pointer-events:none}
+body[data-hud="minimal"] .inventory{border:0;background:none;padding:0;pointer-events:auto}
+body[data-hud="minimal"] #event-banner{top:auto;bottom:120px;max-width:calc(100vw - 40px)}
+body[data-hud="minimal"] #rescue-progress{top:auto;bottom:110px}
+#replay-options{margin:12px 0;display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:12px}#replay-mode{width:auto;max-width:100%;margin:0;padding:9px}
+.chat-open #rotate{display:none!important}
+@media(max-width:900px),(max-height:600px){
+ #chat-toggle,#hud-visibility{font-size:9px;padding:8px;min-height:34px}#hud-visibility{right:100px;min-width:90px}
+ .minimal-info{top:12px;left:12px;max-width:min(310px,calc(100vw - 215px));padding:7px 9px}.minimal-info p{font-size:10px}.minimal-info b{font-size:9px}
+ .hud-tools{padding-top:40px}.shell .header-right{margin-right:85px}
+ #team-chat{height:min(300px,var(--chat-height,65dvh))}
+ body[data-hud="minimal"] #event-banner{bottom:100px;max-width:calc(100vw - 300px);font-size:9px}body[data-hud="minimal"] #rescue-progress{bottom:90px}
+}

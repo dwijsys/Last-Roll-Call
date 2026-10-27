@@ -1,3 +1,5 @@
+Current multiplayer UI/session verification: [27 October 2026 report](session-validation.md). Voice-related results below are historical; voice chat and its tests have been removed.
+
 # Verification record — 24 October 2026
 
 ## Latest local verification
@@ -59,7 +61,6 @@ This is **not** a full four-human end-to-end playthrough. Actual pacing, readabi
 
 ## Unverified / incomplete release requirements
 
-- A real four-device voice session across different networks, TURN relay connectivity, and internet latency/loss testing. The browser voice test uses fake microphone tracks on localhost and does not prove microphone hardware, NAT traversal, or TURN configuration.
 - Physical Android/iOS devices, mobile Safari, and mobile audio/gesture behavior. Desktop emulation cannot establish these.
 - Long-duration memory/GC soak tests and CPU/GPU profiling on representative desktop and mobile hardware.
 - PostgreSQL integration against a running database. No local PostgreSQL or Docker executable was available; the development persistence backend was exercised. The production adapter and Blueprint are implemented but need deployment testing.

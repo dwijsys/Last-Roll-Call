@@ -1,5 +1,7 @@
 # Movement and radio validation — 26 October 2026
 
+This is a historical report. The radio feature and its tests were removed in the 27 October update; see [current session verification](session-validation.md). Locomotion assets and physics remain in use.
+
 ## Root causes and changes
 
 The previous locomotion packer rotated rectangular limb crops from a single standing pose. The new student locomotion sheets contain separately painted full-body stepping poses, eight directions, distinct walk/run cycles, and consistent registration. Existing action poses remain in use. See [asset paths, generation prompts and packing instructions](locomotion-art.md).

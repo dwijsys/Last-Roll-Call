@@ -29,13 +29,13 @@ Open **http://localhost:5173**. Vite proxies Socket.IO to port 3000. A local `.e
 1. From the main menu, choose **Create / Join Room**. Create a room and share its six-character code, or enter a friend's code. One to three friends can join on the same deployed URL. Local testing can use separate browser profiles or isolated contexts.
 2. Review the story, objective, and device controls in the lobby. At least **two and no more than four real players** mark Ready. The host starts once every connected player is ready. There are no substitute bots or practice sessions.
 3. Follow the live **Next Step** objective and subtle direction marker. Inspect highlighted evidence and share discoveries automatically through the journal; then use terminals to make your own deductions.
-4. Gather supplies, manage stamina and light, hide in cabinets after escaping sight, and revive captured teammates at their last known location. All active players captured triggers a checkpoint retry.
+4. Gather supplies, manage stamina and light, hide in cabinets after escaping sight, and revive captured teammates at their last known location. All active players captured triggers a result and return to the existing lobby.
 
 Localhost is reachable only on this computer. A phone on the same LAN can use your computer's LAN IP and port 3000 if Windows Firewall permits it. Friends on different networks need the deployed HTTPS URL; no localhost address is embedded in the production client.
 
 | Desktop action | Control |
 |---|---|
-| Move / aim | WASD / mouse |
+| Move / aim | WASD or arrows / mouse |
 | Interact / sprint / hide | E / Shift / Space |
 | Use first item / toggle light | Q / F |
 | Journal / map / settings | Tab / M / Esc |
@@ -61,17 +61,13 @@ The simulation implements movement, sprint stamina, independently aimed flashlig
 
 Movement is server-authoritative with normalized diagonal input, acceleration/deceleration, axis-separated collision sliding, and facing based on actual travel while flashlight aim stays independent. Remote characters interpolate across network snapshots, and the existing eight-frame locomotion cycle advances with rendered travel distance to reduce foot sliding.
 
-## Voice chat
+## Team chat, repeat sessions, and HUD
 
-The lobby and gameplay HUD include **Join Voice Chat**, mute/unmute, deafen, and speaking indicators. Voice uses browser WebRTC peer connections for up to three teammates, with Socket.IO restricted to same-room signaling. Microphone access requests echo cancellation and noise suppression; audio is not recorded.
+The **Chat** button opens room-only text chat in the lobby, gameplay, story presentations, and results. Enter sends and Esc closes; typing blocks gameplay keys. Messages include names and local timestamps, unread badges, and the latest 100 messages. The server accepts 1–500 characters and at most five messages per player per ten seconds. Chat history lasts for the live room and is restored when a player reconnects; messages render as plain text.
 
-The default ICE configuration includes a public STUN server. For networks that require relay connectivity, set the server environment variable `WEBRTC_ICE_SERVERS` to a JSON array containing your TURN service and credentials, for example:
+Results remain visible for seven seconds, then everyone returns to the same room code. After failure, the host selects **Retry from Checkpoint** or **Restart Game**; after victory, the team can begin a new campaign. Everyone marks Ready again. Player identities, room ownership, connections, and chat persist. Temporary host disconnections retain ownership; explicitly leaving transfers it. Each replay forks a recovery key so the previous checkpoint remains available.
 
-```json
-[{"urls":"turn:turn.example.invalid:3478","username":"<TURN_USERNAME>","credential":"<TURN_CREDENTIAL>"}]
-```
-
-Keep TURN credentials in Render environment secrets, never in client assets or source control. Deploy TURN over TLS where supported by the chosen provider and include a STUN server in the configured array. Voice connectivity across restrictive networks requires a reachable, correctly configured TURN service; no TURN credentials are bundled with the game.
+The **HUD** button cycles Full → Translucent → Minimal and remembers the selection on this device. Minimal shows location and objective in the upper-left while retaining chat, action controls, interaction prompts, and rescue alerts. External keyboards also work in touch mode.
 
 ## Saves and recovery
 
@@ -79,7 +75,7 @@ Keep TURN credentials in Render environment secrets, never in client assets or s
 - Production **requires `DATABASE_URL`** and creates a PostgreSQL `checkpoints` table at startup. It refuses to start in production without durable database configuration.
 - Seed, chapter, deductions, evidence, story decision, completion, and save timestamp persist after discoveries and deductions. Unlocks are derived from this progression.
 - Your browser stores its room session token and the 24-character campaign recovery key. Settings exposes the recovery key for copying. Teammates can retain it too; possession grants recovery access.
-- Reconnection resumes the original slot and replaces an older connection. Host controls transfer to a connected player. Empty rooms expire after 30 minutes.
+- Reconnection resumes the original slot and replaces an older connection. Host controls transfer to a connected player when the host explicitly leaves. Empty rooms expire after 30 minutes.
 - After a server restart, use **Continue Campaign** with the recovery key to create a new 2–4 player lobby. Restoring forks a new save key, preventing concurrent restored rooms from overwriting each other.
 - Recovery preserves campaign progress, not exact player positions, temporary inventory, active alarms, or enemy position. Retry returns players to the courtyard with the acquired evidence preserved.
 
@@ -111,9 +107,10 @@ In a second terminal, with the production server still running:
 
 ```powershell
 npm run test:browser
+npm run test:systems
 ```
 
-Browser tests use installed Chrome at `C:/Program Files/Google/Chrome/Application/chrome.exe`. Set `CHROME_PATH` for a different executable and `TEST_URL` for a different local URL. Screenshots and results are written to ignored `test-results/`. Build before running tests: integration checks verify the actual production HTML/assets as well as health and SPA fallback.
+Browser tests use installed Chrome at `C:/Program Files/Google/Chrome/Application/chrome.exe`. Set `CHROME_PATH` for a different executable. The browser suites start isolated local servers and checkpoint stores. Screenshots and results are written to ignored `test-results/`. Build before running tests: integration checks verify the actual production HTML/assets as well as health and SPA fallback.
 
 See [verification and limits](docs/VERIFICATION.md), [art sources and generation](docs/ASSETS.md), and [architecture](docs/ARCHITECTURE.md).
 

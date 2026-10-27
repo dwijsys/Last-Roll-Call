@@ -6,5 +6,3 @@
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .student-0{background-image:url("/assets/student-0-hd.png")}.student-1{background-image:url("/assets/student-1-hd.png")}.student-2{background-image:url("/assets/student-2-hd.png")}.student-3{background-image:url("/assets/student-3-hd.png")}
 .bag-list{display:grid;gap:14px}.bag-list article{border:1px solid var(--border);padding:18px}.bag-list h3{font:21px Georgia}.bag-list p{font-size:12px;margin-top:8px}.bag-list .button-row{margin-top:12px}.touch .hud-tools{gap:4px}.touch .hud-tools button{font-size:7px;padding:10px 8px}
-
-.radio-talk{touch-action:none;user-select:none;min-height:36px}.radio-talk[hidden]{display:none}.radio-talk[aria-pressed="true"]{color:#d3ead3;border-color:#8fbe95;background:#254036}.voice-speaking.is-speaking{color:#b3d8ae;text-shadow:0 0 5px #85b68a}
