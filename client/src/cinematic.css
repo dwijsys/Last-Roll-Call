@@ -1,0 +1,194 @@
+/* Presentation layer. Uses bundled campus/sprite art; no remote fonts or filters. */
+:root {
+  --ink: #080f12;
+  --surface: #101d20;
+  --surface-deep: #091215;
+  --light: #eee6d4;
+  --muted: #a3b4af;
+  --teal: #94c5c8;
+  --amber: #dfba77;
+  --danger: #e68b80;
+  --border: #65868a66;
+  --frame: #9a805352;
+  --heading: Georgia, 'Times New Roman', serif;
+  --panel-shadow: inset 0 0 0 3px #050a0c, inset 0 0 0 4px #76929620, 0 14px 35px #0006;
+  color: var(--light);
+  font-family: 'Segoe UI', Arial, sans-serif;
+}
+button {min-height:40px;border-radius:3px;letter-spacing:1px;background:linear-gradient(#192c30,#0b171a);border-color:#63838b83;box-shadow:inset 0 1px #c9e9e510;transition:background .16s,border-color .16s,color .16s;font-size:11px}
+button:hover {background:#20373b;border-color:#a4c4c6;color:#fff3dc}
+button:disabled {opacity:.5;filter:saturate(.4)}
+button:focus-visible,input:focus-visible,select:focus-visible {outline:2px solid var(--amber);outline-offset:3px}
+.primary {color:#fff0da;background:linear-gradient(110deg,#651b20,#961e28 50%,#60171d);border-color:#c34d48;box-shadow:inset 0 0 0 2px #200b0c, inset 0 0 18px #dc534020,0 3px 12px #0005}
+.primary:hover {background:linear-gradient(110deg,#8b222a,#ac2b33,#7a1d24);border-color:#f09679}
+.secondary {background:linear-gradient(#142429ef,#0b1518ef);color:#d3e1de;border-color:#54757b}
+.text-button {box-shadow:none;min-height:40px;color:#b5c5bf;font-size:10px}
+input,select {border-radius:3px;background:#070f12;border-color:#526f76;color:#f0e7d4;min-height:44px}
+input::placeholder {color:#9baca9}label {font-size:11px;color:#bfccc4;letter-spacing:1px}
+p {color:#b7c4bd;line-height:1.65}h2,h3 {color:var(--light)}
+.eyebrow {font-size:10px;color:var(--amber);letter-spacing:1.7px}
+.shell {isolation:isolate;background:var(--ink)}
+.shell::before {position:fixed;background:linear-gradient(90deg,#050b10ed 0%,#050b10c2 29%,#050b1030 65%,#050b1020),url('/assets/campus-title.png') center/cover no-repeat}
+.shell::after {position:fixed;background:linear-gradient(0deg,#050b10de,transparent 24%,transparent 80%,#050b1055)}
+.shell>header {height:72px;padding:0 4%;border-bottom-color:#76929424}
+.wordmark {letter-spacing:3px}.brand-icon {border-color:#b4915970;color:var(--amber)}
+.shell .header-right {color:#a4beb9}.shell:not(:has(.lobby-panel)) .header-right {margin-right:0}
+.icon-button {min-width:40px;min-height:40px}.shell footer {font-size:9px;letter-spacing:1.5px;color:#a3b1a6;padding:20px 4%}
+.title-content {margin:clamp(26px,7vh,76px) 0 32px 8%;width:min(640px,70vw)}
+.title-content h1,.touch .title-content h1 {font-size:clamp(60px,7.2vw,108px);line-height:.94;letter-spacing:-2px;font-weight:bold;margin:26px 0 22px;text-shadow:0 3px 0 #140b0b,0 5px 24px #000}
+.title-content h1>span {color:#f3e6ce}.title-content h1 strong {font-weight:inherit;color:#be353c;letter-spacing:-3px}
+.tagline {color:#e2c18c;font-size:18px}.title-description {font-size:14px;color:#c3cec7;margin-top:20px}
+.title-actions {width:260px;gap:8px;margin-top:28px}.title-actions .wide {min-height:44px;padding:11px 18px;font:15px var(--heading);letter-spacing:1.5px;justify-content:center;position:relative}
+.title-actions .primary {min-height:50px;font-size:18px}.title-actions .wide>span {position:absolute;right:16px}
+.session-note {font-size:11px;color:#a9bcb1;margin-top:16px}
+.attendance {right:5%;bottom:13%;padding:20px;width:250px;border:1px solid var(--frame);background:#071215df;box-shadow:var(--panel-shadow)}
+.attendance>.eyebrow {font-size:10px}.attendance>div:not(.eyebrow) {font-size:11px}.attendance small {font-size:9px;line-height:1.6;color:#c4a26d}
+.attendance .unknown,.attendance .unknown b {color:#ed9982!important}.blink {animation:none}
+.menu-shell::before {opacity:.65}.menu-shell::after {background:#050c1070}
+.panel,.modal,.lobby-panel,.brief-card {border:1px solid #9b855d8c;border-radius:5px;box-shadow:var(--panel-shadow);background:linear-gradient(135deg,#152125f7,#080f12fa)}
+.panel {padding:30px 36px;margin:30px auto}.panel h2 {font-size:38px}.room-columns {gap:28px}.room-columns>div+div {padding-left:28px}
+.room-panel>p {margin:16px 0}.room-panel>label {margin:18px 0}.room-columns p {font-size:13px}.room-columns h3 {color:var(--amber)}
+/* Lobby: roster and start action stay together; the brief sits beside them. */
+.lobby-panel {width:min(1160px,94%);margin:28px auto;padding:24px;display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:18px 24px}
+.lobby-heading {grid-column:1/-1;padding-bottom:18px;border-bottom:1px solid var(--border);gap:16px}
+.lobby-heading h2,.touch .lobby-heading h2 {font-size:32px;letter-spacing:1px;margin:6px 0;text-transform:uppercase}.lobby-heading p {font:14px var(--heading);color:#b3c7c2}
+.room-code-box {padding:10px 18px;background:#070f12;border-color:#77999d88;min-width:190px;border-radius:4px}
+.room-code-box>span {font-size:9px;letter-spacing:1px}.room-code-box button {font-size:26px;letter-spacing:5px;color:var(--light);margin:auto;min-height:38px}.room-code-box small {color:var(--teal)}
+.lobby-brief,.touch .lobby-brief {grid-column:2;grid-row:2/6;display:flex;flex-direction:column;gap:14px;padding:0;margin:0;border:0;background:none}
+.lobby-brief>div+div {padding:0;border:0}.lobby-brief b,.ready-help b {font-size:10px;letter-spacing:1px}.lobby-brief p,.touch .lobby-brief p {font-size:12px;line-height:1.55}
+.chapter-preview {min-height:138px;display:flex;flex-direction:column;justify-content:flex-end;padding:16px!important;border:1px solid var(--border)!important;border-radius:3px;background:linear-gradient(0deg,#050c10 3%,#050c1030),url('/assets/campus-title.png') center 55%/cover}
+.chapter-preview h3 {font:21px var(--heading);margin-top:5px}.chapter-preview .eyebrow {font-size:9px}
+.player-slots,.touch .player-slots {grid-column:1;grid-row:2;gap:10px;margin:0;grid-template-columns:repeat(4,minmax(0,1fr))}
+.player-card,.touch .player-card {min-height:230px;padding:14px 8px;border-radius:4px;background:linear-gradient(#071013,#152326);border:1px solid #53757c;display:flex;align-items:center;flex-direction:column}
+.player-card.host-card {border-color:#c4a45f;box-shadow:inset 0 0 0 2px #c4a45f16}
+.card-number {width:100%;font-size:11px;gap:5px}.card-number span {font-size:8px;letter-spacing:0;color:#a1b5ae}
+.character-preview,.touch .character-preview {margin:10px auto 2px;width:80px;height:120px;background-size:1280px 480px;filter:none}
+.player-card h3,.touch .player-card h3 {font:18px var(--heading);margin:5px 0;max-width:100%;overflow-wrap:anywhere}
+.player-card p,.touch .player-card p {font-size:10px;line-height:1.5;color:#a6bab2}.ready-badge,.touch .ready-badge {margin-top:auto;padding:7px 5px;width:100%;font-size:10px;letter-spacing:.5px;color:#dfbc88;border:1px solid #a77d405c;border-radius:3px;background:#6b491b25}
+.ready-badge.is-ready {color:#b8e1b9;background:#284c2b6b;border-color:#779a5c}.empty {opacity:.7;border-style:dashed!important}.empty-person {height:120px;margin:10px 0 2px;font-size:32px;color:#6d8582}.empty h3 {font-size:15px}.empty p {max-width:110px}
+.lobby-actions {grid-column:1;grid-row:3}.ready-help {max-width:none}.ready-help span {font-size:12px}
+#replay-options {grid-column:1;grid-row:4;margin:0}#replay-options:empty {display:none}
+.lobby-bottom,.touch .lobby-bottom {grid-column:1;grid-row:5;display:flex;flex-direction:column;align-items:stretch;gap:14px;padding:14px 0 0}
+.lobby-bottom b {font:14px var(--heading)}.lobby-bottom p {font-size:11px;margin-top:5px}.lobby-start {text-align:left}.lobby-start .button-row {display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px}.lobby-start #ready,.lobby-start #start {min-width:0;padding:13px 8px;font-size:11px}
+#start:not(:disabled) {background:linear-gradient(110deg,#681c22,#961e28);border-color:#c34d48;color:#fff0da}.lobby-start>small {display:block;margin-top:8px;font-size:11px}
+.lobby-foot {grid-column:1/-1;padding-top:12px;border-top:1px solid var(--border);gap:20px}.lobby-foot>span {font-size:10px}.lobby-foot code {font-size:11px}
+/* Field panels retain their real state and original controls. */
+.hud {background:none}.hud-top {padding:18px;gap:16px;align-items:flex-start}
+.mission {width:350px;max-width:35vw;max-height:calc(100dvh - 180px);overflow:auto;pointer-events:auto;padding:14px 16px;background:#091316ed;border:1px solid #63868a9c;border-radius:4px;box-shadow:0 5px 20px #0004}
+.hud-location {font:17px var(--heading);color:#b1dbe0;border-bottom:1px solid var(--border);padding-bottom:9px;margin-bottom:10px}
+.hud-location::before,.minimal-info b::before {content:'◇';color:#a5dce4;margin-right:8px}
+.mission .eyebrow {font-size:9px}.mission h3 {font:22px var(--heading);margin:6px 0}.mission p {font-size:12px;line-height:1.55;color:#c3cec7}
+#next-step {background:#1a2b2a80;border:0;border-top:1px solid #b3985b66;padding:10px 0 0;margin-top:12px;gap:5px}
+#next-step>span {font-size:9px;color:var(--amber)}#guidance-task {font-size:13px;line-height:1.5;color:#f0e3c6}#waypoint {font-size:10px;color:#b8c7bc;letter-spacing:0}
+.lead-actions {margin-top:12px;gap:8px}.lead-actions button {font-size:10px;min-height:36px;padding:7px 12px}
+.mission .lead-progress {font-size:10px;line-height:1.5;color:#b8cec5}#chapter-progress {margin-top:10px}
+.hud-tools {padding-top:44px;max-width:55vw;gap:7px}.hud-tools button {min-height:38px;padding:9px 12px;font-size:10px;background:#0b181dea}
+.hud-tools>span {font-size:9px}.hud .zone-label {display:none}
+.teammates {left:auto;right:18px;top:116px;width:auto;max-width:52vw;display:flex;gap:8px}
+.teammate {margin:0;padding:9px 8px 7px;min-width:78px;max-width:105px;display:flex;flex-direction:column;gap:4px;background:#091316e8;border:1px solid #50727980;border-radius:3px;text-align:center;font-size:11px}
+.teammate>i.team-portrait {display:block;width:36px;height:43px;background-size:768px 288px;background-position:-6px -4px;image-rendering:pixelated;border-bottom:2px solid var(--player-color);background-color:transparent}
+.teammate>i.student-0 {background-image:url('/assets/student-0-hd.png')}
+.teammate>i.student-1 {background-image:url('/assets/student-1-hd.png')}
+.teammate>i.student-2 {background-image:url('/assets/student-2-hd.png')}
+.teammate>i.student-3 {background-image:url('/assets/student-3-hd.png')}
+.teammate>span {max-width:88px}.teammate small {font-size:8px;line-height:1.4;margin:0;color:#aec5ba}.teammate.lost {border-color:#b74c46}.teammate.lost small {color:#f4ac92}
+.hud-bottom {bottom:20px;left:18px;right:18px;gap:20px}.vitals {width:190px;padding:12px;background:#0a1419e8;border:1px solid #5a7d8270;border-radius:4px}
+.vitals>span {font-size:10px;line-height:1.5;margin-bottom:8px}.vitals label {font-size:9px}.meter {height:4px;margin-bottom:6px}.meter i {background:var(--amber)}.meter.stamina i {background:#8abcc2}
+.inventory {padding:10px;background:#0a1419e8;border:1px solid #5a7d8270;border-radius:4px}.inventory>span {font-size:10px}.inventory small {font-size:9px;letter-spacing:0}.item-slot {width:48px;height:44px}.inventory .text-button {font-size:9px;min-height:30px;letter-spacing:.5px}
+.controls-hint {font-size:9px;max-width:290px;gap:7px;color:#b8c8bd}kbd {background:#111e23;border-color:#a3b7b480;border-radius:3px;box-shadow:0 2px #0005;color:#f0eadc}
+.interaction {border-radius:4px;border-color:#9abdc4a6;background:#081318ef;max-width:60vw;white-space:normal;text-align:center;font-size:12px;padding:9px 14px}
+#event-banner {border:1px solid #ac8a4b;border-radius:3px;color:#f1d2a2;background:#2c2313f2;line-height:1.5}
+#event-banner.danger {background:#301316f2;border-color:#c1554d;color:#ffd0b6}
+#event-banner:not(:empty)::before {content:'!';display:inline-grid;place-items:center;border:1px solid currentColor;width:17px;height:17px;margin-right:8px;font:bold 12px var(--heading)}
+#toast {border-radius:4px;border-color:#ac8a4b;background:#231e13f7;border-left-width:3px;color:#f1d9ac;text-align:left;padding:12px 18px;max-width:min(450px,85vw);font-size:13px;bottom:160px;box-shadow:0 8px 20px #0006}
+#toast[data-tone=success] {background:#0d2b26f7;border-color:#62a58c;color:#c4ecdb}#toast[data-tone=danger] {background:#32151bf7;border-color:#c45c50;color:#ffd0ba}
+body:has(#modal-root .modal) #toast {top:6px;bottom:auto;left:auto;right:112px;width:min(450px,calc(100vw - 140px));max-width:calc(100vw - 140px);padding:8px 12px;transform:translateY(-10px)}
+body:has(#modal-root .modal) #toast.visible {transform:translateY(0)}
+body[data-hud=translucent] :is(.mission,#next-step,.teammate,.hud-tools button,.vitals,.inventory) {background:#06111570;backdrop-filter:none;box-shadow:none;border-color:#9bb8b750}
+body[data-hud=translucent] .hud :is(p,span,b,small,label,h3) {text-shadow:0 1px 3px #000,0 0 4px #000}
+.minimal-info {padding:12px 14px;border:1px solid #6e9a9fa8;border-radius:4px;background:#081419d9;max-width:min(370px,calc(100vw - 250px))}
+.minimal-info b {font:17px var(--heading);letter-spacing:0;text-transform:none;color:#b1dbe0}.minimal-info p {font-size:13px;color:#e9e6d8}
+/* Documents and dialogs use an amber frame; text is actual recovered content. */
+.modal-backdrop {backdrop-filter:none;background:#02080bca;padding:20px}
+.modal {padding:25px 30px;width:min(800px,95vw);max-height:calc(100dvh - 40px);overscroll-behavior:contain;scrollbar-gutter:stable}
+.modal-top {padding-bottom:14px;margin-bottom:20px;border-bottom:1px solid var(--frame)}.modal h2 {font:32px var(--heading);letter-spacing:0}.close-button {min-width:40px;min-height:40px;border:1px solid var(--border);font-size:25px;color:#e1d2af}
+.journal-layout {grid-template-columns:210px minmax(0,1fr);gap:20px}.journal-layout nav {padding:3px 8px 3px 3px}.journal-layout nav button {font-size:12px}.journal-layout nav button small {font-size:9px;color:#b7c8bc}.journal-layout nav button.selected {background:#4b402658;border-color:#bd9a5d;color:#f4ddb2}
+.journal-layout article {background:repeating-linear-gradient(0deg,#30291a06 0 1px,transparent 1px 5px),linear-gradient(110deg,#ceb98c,#b6a17a);color:#292619;border:1px solid #dec79a;box-shadow:inset 0 0 35px #5f3d2140,3px 4px #0005;padding:25px}
+.journal-layout article .eyebrow {color:#5a4524}.journal-layout article h3 {color:#2e281c;font-size:25px}.journal-layout article p {color:#2f2b21;font-size:16px;line-height:1.8}.journal-layout .stamp {color:#70432f;border-color:#83503980;font-size:9px}
+.journal-revelations:empty {display:none}
+.mission-detail {background:linear-gradient(120deg,#57452d38,#171d1b);border-color:#ae8a4d7a;border-radius:3px;padding:20px}.mission-detail blockquote {font:20px/1.6 var(--heading);color:#f0d5a3}.mission-detail .observation {background:#b89a6220;border-color:#c4a268;color:#e4d6b8;font:16px/1.75 var(--heading)}
+.team-leads {border:1px solid var(--border);border-radius:3px;gap:0;background:#070f1266}.team-leads>div {padding:12px;gap:18px;line-height:1.5}.team-leads>div span:last-child {color:var(--teal);text-align:right}
+.puzzle-options button {min-height:44px;font-size:13px}.puzzle-options .selected {background:#8e783528;border-color:var(--amber)}
+.map-modal {width:min(900px,95vw)}.map-legend {font-size:11px}.bag-list article,.save-note {border-radius:3px;background:#07111470}.settings-modal>button {margin:0 8px 8px 0}
+/* Controls and the existing synchronized narrative share the same framing. */
+.brief-backdrop {background:linear-gradient(#030a10a3,#030a10d9),url('/assets/campus-title.png') center/cover;padding:24px}
+.brief-card {padding:28px 38px;max-height:calc(100dvh - 48px);width:min(720px,94vw);animation:panel-in .18s ease-out}
+.brief-card h2 {font:34px var(--heading);color:var(--amber);margin:16px 0}.brief-card p {font-size:15px;line-height:1.75;color:#d2dacf}.brief-actions {border-top:1px solid var(--frame);padding-top:18px;margin:20px 0 0;gap:10px}.brief-actions button {min-width:100px}
+.brief-card small {font-size:11px;color:#b3c6bc}.story-illustration {background:radial-gradient(ellipse,#bc904b24,transparent 70%)}
+.onboarding-card {border:1px solid #bc9a60;background:repeating-linear-gradient(0deg,#00000006 0 1px,transparent 1px 4px),linear-gradient(120deg,#b39a6c,#89724e);box-shadow:inset 0 0 0 5px #191e1b,inset 0 0 0 7px #b49962,inset 0 0 65px #34251266,0 20px 70px #0008;padding:26px 38px}
+.onboarding-card>.eyebrow {color:#221f17;font-size:11px;font-weight:700}.onboarding-card h2 {color:#1e211c;font-weight:bold}.onboarding-card p {color:#242920;font-size:16px}.onboarding-card .brief-actions {border-color:#352d2355}
+.control-demo {height:190px;background:radial-gradient(ellipse at 38% 80%,#ae854b24,transparent 65%),#091114;border:1px solid #3c3927;box-shadow:inset 0 0 0 3px #0005;border-radius:4px;justify-content:flex-start;padding-left:22%;margin:20px 0}
+.control-demo.demo-students {padding-left:9%}.control-demo.demo-students .brief-students {gap:8px}
+.control-keys {position:absolute;right:12%;top:50%;transform:translateY(-50%);display:flex;gap:5px;align-items:center;flex-wrap:wrap;max-width:45%}
+.control-keys kbd {font:16px 'Segoe UI',sans-serif;min-width:37px;min-height:37px;padding:7px;margin:0;box-shadow:0 3px #0008;text-align:center}
+.movement-keys {display:grid;grid-template-columns:repeat(3,37px);gap:5px}.movement-keys kbd:first-child {grid-column:2}.movement-keys kbd:nth-child(2) {grid-column:1}
+.touch .movement-keys {display:flex;flex-direction:column}.control-keys span {font-size:12px;color:#d7e1d6;letter-spacing:1px}.touch-key {padding:12px;border:1px solid #90bac1;border-radius:6px;background:#12282e}
+.demo-pad {width:66px;height:66px;border:1px solid #97bdc0;border-radius:50%;display:grid;place-items:center;background:#172b30}.demo-pad>i {width:28px;height:28px;border-radius:50%;background:#6c9197;border:1px solid #bacdcc}
+.orientation-progress {display:flex;justify-content:center;gap:8px;margin:20px 0 0}.orientation-progress i {width:7px;height:7px;border-radius:50%;background:#2f322c60;border:1px solid #383c35}.orientation-progress i.complete {background:#405c50}.orientation-progress i.current {background:#a3242c;border-color:#631219;outline:2px solid #e3c593;outline-offset:2px}
+.brief-card[data-presentation=chapter] {background:linear-gradient(#081116cf,#081116f5),url('/assets/campus-title.png') center/cover}.brief-card[data-presentation=chapter] h2 {text-transform:uppercase;letter-spacing:1px}.brief-card[data-presentation=revelation] {border-color:#ae9162}
+.ending {padding:40px;text-align:center;background:linear-gradient(#091317cc,#091317fa),url('/assets/campus-title.png') center/cover}
+.ending h2 {font:42px var(--heading);color:var(--amber);line-height:1.2}.ending.failure {border-color:#b74c48;background:linear-gradient(#210c11dd,#0d1013f5),url('/assets/campus-title.png') center/cover}.ending.failure h2 {color:#ed8076}.ending.failure .eyebrow {color:#e5ad94}
+.ending-stats {gap:32px;padding:26px 0;border-top:1px solid var(--frame);border-bottom:1px solid var(--frame);margin:22px 0}.ending-stats span {font-size:10px;letter-spacing:1px}.ending-stats b {font-size:32px}.ending #return-countdown {color:var(--teal);font-size:13px}
+/* Chat remains one persistent Socket.IO panel across every game screen. */
+#chat-toggle,#hud-visibility {min-height:38px;border-radius:4px;border-color:#75979c;color:#d6e9e8;background:linear-gradient(#1a3037,#0b171d);font:10px 'Segoe UI',sans-serif;letter-spacing:.7px}
+#chat-toggle {min-width:82px}#chat-toggle[aria-expanded=true] {border-color:var(--amber)}#chat-unread {background:#c4a268;color:#101619}
+#team-chat {width:min(370px,calc(100vw - 28px));border-color:#789fa3;border-radius:4px;background:#071217fa;box-shadow:var(--panel-shadow);animation:panel-in .15s ease-out}
+#team-chat header {min-height:46px;border-bottom:1px solid var(--border);color:#c4dedc;font-size:12px;letter-spacing:1px}#chat-close {min-height:34px;min-width:34px;padding:0}
+#chat-messages article {padding:10px 0;font-size:12px}#chat-messages b {color:#e8bd77}#chat-messages time {color:#a6bcb9;margin-left:8px}#chat-messages p {font-size:13px;color:#dbe0d7;line-height:1.55}
+#chat-form {border-top:1px solid var(--border);padding:10px}#chat-input {padding:8px;min-height:42px}#chat-send {padding:8px 12px;color:#bce0e6}
+body:has(#modal-root .modal,#onboarding,#shared-briefing) #hud-visibility {visibility:hidden}
+/* Touch geometry keeps both pads and all four existing actions available. */
+.touch .hud-top {padding:12px}.touch .mission {width:42vw;max-width:310px;max-height:calc(100dvh - 158px);padding:10px;scrollbar-width:thin}
+.touch .hud-location {font-size:14px;padding-bottom:6px;margin-bottom:7px}.touch .mission h3 {font-size:17px}.touch #guidance-task {font-size:12px;line-height:1.45}.touch #waypoint {font-size:10px}.touch #next-step {padding:7px 0 0;margin:7px 0}.touch .mission .lead-progress {font-size:10px}.touch .lead-actions {margin-top:7px}.touch .lead-actions button {min-height:36px;padding:6px 9px}
+.touch .hud-tools {max-width:52vw;padding-top:43px;gap:5px}.touch .hud-tools button {font-size:9px;min-height:38px;padding:7px 9px}.touch .hud-tools>span {padding:10px 5px}
+.touch .team-status {top:112px;right:12px;width:48vw;max-width:370px;gap:6px}.touch .team-status .teammates {display:flex;gap:5px;justify-content:flex-end;width:100%}.touch .teammate {flex:1;min-width:0;max-width:85px;padding:5px 3px;font-size:10px;flex-wrap:nowrap;gap:3px}.touch .teammate>span {max-width:65px}.touch .teammate small {font-size:8px}.touch .teammate>i.team-portrait {width:28px;height:30px;background-size:576px 216px;background-position:-4px -3px}
+.touch .team-status #event-banner {font-size:11px;padding:8px;max-height:92px;overflow:auto;pointer-events:auto}.touch[data-hud=minimal] .team-status {top:112px}
+.touch .move-pad,.touch .aim-pad {bottom:max(14px,env(safe-area-inset-bottom));width:98px;height:98px;background:#10242b80;border-color:#96bdc3a1;box-shadow:inset 0 0 0 5px #050f1640}
+.touch .move-pad {left:max(14px,env(safe-area-inset-left))}.touch .aim-pad {right:max(14px,env(safe-area-inset-right))}.move-pad>span,.aim-pad>span {font-size:9px;color:#c0d4d2;letter-spacing:1px}.move-pad>i {background:#aac5c34a;border-color:#c7dfdd88}
+.touch .touch-actions {right:max(124px,calc(env(safe-area-inset-right) + 114px));bottom:max(14px,env(safe-area-inset-bottom));gap:6px}.touch .touch-actions button {min-height:44px;padding:9px 12px;font-size:10px}
+.touch .hud-bottom {left:124px;bottom:14px;right:auto}.touch .vitals {width:125px;padding:8px}.touch .vitals>span {font-size:9px;margin-bottom:4px}.touch .vitals label {font-size:8px}
+.touch .interaction {bottom:120px;max-width:52vw;font-size:11px}.touch #toast {left:auto;right:12px;bottom:120px;width:min(370px,48vw);max-width:48vw;font-size:11px;padding:10px 12px;transform:translateY(10px)}.touch #toast.visible {transform:translateY(0)}
+.touch .minimal-info {max-width:min(310px,42vw);padding:9px 11px}.touch .minimal-info b {font-size:14px}.touch .minimal-info p {font-size:12px}
+.touch .modal {padding:20px 24px}.touch .modal h2 {font-size:28px}.touch .journal-layout article p {font-size:15px}.touch .mission-detail blockquote {font-size:17px}
+@media(max-width:1050px) {
+ .lobby-panel {grid-template-columns:minmax(0,1fr) 230px;gap:16px;padding:18px}.lobby-heading h2 {font-size:28px}.player-slots {gap:7px}.player-card h3 {font-size:16px}.card-number span {font-size:7px}
+ .attendance {width:210px;right:4%}.title-content {margin-left:6%}.teammates {max-width:52vw}.teammate {min-width:65px;max-width:85px}.teammate>span {max-width:68px}
+}
+@media(max-width:760px) {
+ .shell>header {height:60px}.title-content {width:90%;margin:32px 5%}.title-content h1 {font-size:clamp(56px,12vw,84px)}.attendance {display:none}.title-description {font-size:13px}.tagline {font-size:16px}
+ .lobby-panel,.touch .lobby-panel {grid-template-columns:minmax(0,1fr);padding:16px;margin:16px auto}.lobby-heading {grid-column:1;grid-row:1}.lobby-heading .eyebrow {font-size:9px}.lobby-heading h2,.touch .lobby-heading h2 {font-size:25px}.lobby-heading p {font-size:12px}.room-code-box {min-width:145px;padding:8px}.room-code-box button {font-size:22px}.room-code-box>span {font-size:8px}
+ .lobby-brief,.touch .lobby-brief {grid-column:1;grid-row:6;display:grid;grid-template-columns:1fr 1fr;gap:14px;border-top:1px solid var(--border);padding-top:16px}.chapter-preview {min-height:110px}.lobby-foot {grid-row:7;flex-wrap:wrap;gap:8px}.lobby-foot>span {overflow-wrap:anywhere}
+ .player-slots,.touch .player-slots {grid-template-columns:repeat(4,minmax(0,1fr))}.player-card,.touch .player-card {min-height:205px;padding:10px 5px}.player-card h3,.touch .player-card h3 {font-size:15px}.player-card p {font-size:9px}.character-preview,.touch .character-preview {width:64px;height:96px;background-size:1024px 384px}.card-number {font-size:9px}.card-number span {font-size:7px}.empty-person {height:96px}.empty h3 {font-size:13px}
+ .panel {padding:24px}.room-columns {grid-template-columns:1fr}.room-columns>div+div {padding-left:0}.modal {padding:20px}.journal-layout {grid-template-columns:150px minmax(0,1fr);gap:12px}.journal-layout article {padding:18px}.journal-layout article p {font-size:15px}.modal h2 {font-size:28px}
+ .ending {padding:25px}.ending h2 {font-size:32px}.ending-stats {gap:18px}.ending-stats span {font-size:9px}
+ .touch .vitals {width:106px}.touch .hud-tools button {padding:7px;min-height:36px}.touch .hud-tools {gap:4px}.touch .hud-tools>span {display:none}
+}
+@media(max-height:600px) {
+ .shell>header,.touch .shell>header {height:56px}.shell footer,.touch .shell footer {padding:14px 4%;font-size:8px}.title-content,.touch .title-content {margin:18px 0 18px 6%;width:80%}.title-content h1,.touch .title-content h1 {font-size:57px;margin:12px 0}.title-content>.eyebrow {font-size:9px}.title-description {margin-top:10px;line-height:1.5}.title-actions,.touch .title-actions {margin-top:14px;gap:5px;width:225px}.title-actions .wide,.title-actions .primary {min-height:40px;padding:8px 14px;font-size:13px}.session-note {margin-top:10px}.attendance {bottom:9%;padding:16px}.attendance>div:not(.eyebrow) {padding:6px 0}
+ .brief-backdrop {padding:14px}.brief-card,.onboarding-card {max-height:calc(100dvh - 28px);padding:18px 28px}.brief-card h2 {font-size:25px;margin:9px 0}.brief-card p,.onboarding-card p {font-size:13px;line-height:1.55}.control-demo {height:90px;margin:12px 0}.story-illustration {height:80px;margin:10px 0}.control-keys {transform:translateY(-50%)!important}.control-keys kbd {font-size:12px;min-width:28px;min-height:28px;padding:4px}.movement-keys {grid-template-columns:repeat(3,28px)}.orientation-progress {margin-top:13px}.brief-actions {padding-top:10px;margin-top:12px}.brief-actions button {min-height:40px;padding:9px 12px}
+ .lobby-panel,.touch .lobby-panel {margin:16px auto}.lobby-heading {padding-bottom:12px}.touch .mission {max-height:calc(100dvh - 154px)}.touch .mission h3 {font-size:16px}.touch .mission .eyebrow {font-size:8px}
+ body:has(#team-communication:not([hidden])) :is(.modal-backdrop,.brief-backdrop) {padding-top:62px;padding-bottom:14px}
+ body:has(#team-communication:not([hidden])) :is(.modal,.brief-card) {max-height:calc(100dvh - 76px)}
+ .modal.ending,.touch .modal.ending {padding:16px 20px}.ending .eyebrow {margin-bottom:12px;font-size:9px}.ending h2 {font-size:27px;margin-bottom:12px}.ending>p {margin:10px 0;font-size:12px}.ending-stats {padding:12px 0;margin:12px 0}.ending-stats b {font-size:26px}.ending-stats span {font-size:8px;margin-top:6px}
+ .touch .journal-modal .modal-top {padding-bottom:8px;margin-bottom:10px}.touch .journal-modal h2 {font-size:23px;margin:8px 0}.touch .journal-modal>.muted {font-size:11px;margin:6px 0}.touch .journal-modal .journal-layout {margin-top:12px}.touch .journal-modal .journal-layout article h3 {font-size:20px;margin:10px 0}
+}
+@media(max-height:600px) and (min-width:600px) {
+ .title-content,.touch .title-content {display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:0 24px;width:88%;margin-top:24px}
+ .title-content>.eyebrow,.title-content h1,.title-content .tagline,.title-description {grid-column:1}
+ .title-actions,.touch .title-actions {grid-column:2;grid-row:1/5;align-self:center;width:100%;margin:0}
+ .title-content .session-note {grid-column:1/-1;margin-top:20px}.title-shell .attendance {display:none}
+}
+@media(max-width:480px) {
+ .player-slots,.touch .player-slots {grid-template-columns:repeat(2,minmax(0,1fr))}.lobby-brief,.touch .lobby-brief {grid-template-columns:1fr}.lobby-heading {align-items:flex-start;gap:10px}.room-code-box {min-width:124px}.room-code-box button {font-size:18px;letter-spacing:3px}.room-code-box>span {font-size:7px}.journal-layout {grid-template-columns:1fr}.journal-layout nav {max-height:150px}.room-panel {width:94%}.brief-card {padding:20px}.control-demo {padding-left:12%}.control-keys {right:8%}.ending-stats {gap:10px}
+}
+@media(prefers-reduced-motion:reduce) {*,*::before,*::after {animation:none!important;transition:none!important}}

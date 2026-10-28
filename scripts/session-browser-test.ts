@@ -31,6 +31,13 @@ try{
  for(const page of pages)await page.click('#ready');await pages[0].click('#start');await pages[0].locator('#shared-briefing').waitFor();
  await chat(pages[0],'Chat through the shared story');await pages[1].click('#chat-toggle');assert.match(await pages[1].locator('#chat-messages').innerText(),/shared story/);for(const page of pages)await closeChat(page);await skip();
  let game=room.game;for(const player of game.state.players)player.safeUntil=1e9;
+ // H owns keyboard hiding; E remains for other interactions and Space is unbound.
+ const hidingPlayer=game.state.players[0],cabinet=game.world.objects.find(o=>o.kind==='hide')!;
+ hidingPlayer.x=cabinet.x;hidingPlayer.y=cabinet.y;server.io.to(code).emit('state',game.state);await pages[0].bringToFront();await pages[0].waitForTimeout(350);
+ await pages[0].keyboard.press('e');await pages[0].keyboard.press('Space');await pages[0].waitForTimeout(300);assert.equal(hidingPlayer.status,'active');
+ await pages[0].keyboard.press('h');await until(()=>hidingPlayer.status==='hidden','H hides at a cabinet');await pages[0].waitForFunction(()=>document.querySelector('#interaction')?.textContent==='Press H to leave the cabinet');
+ await pages[0].keyboard.press('e');await pages[0].waitForTimeout(300);assert.equal(hidingPlayer.status,'hidden');
+ await pages[0].keyboard.press('h');await until(()=>hidingPlayer.status==='active','H leaves hiding');results.hideKey='H hides/leaves; E and Space do not toggle hiding';
  async function reset(index:number){const p=game.state.players[index];game.clearInput(p.id);p.x=game.world.spawn.x;p.y=game.world.spawn.y;p.vx=0;p.vy=0;server.io.to(code).emit('state',game.state);await pages[index].bringToFront();await pages[index].waitForTimeout(350);return p;}
  async function move(index:number,keys:string[]){const p=await reset(index),before={x:p.x,y:p.y};for(const key of keys)await pages[index].keyboard.down(key);await pages[index].waitForTimeout(450);for(const key of keys)await pages[index].keyboard.up(key);await pages[index].waitForTimeout(350);return{x:p.x-before.x,y:p.y-before.y};}
  const wasd=await move(0,['d']),arrows=await move(0,['ArrowRight']),diagonal=await move(0,['w','ArrowRight']);assert.ok(wasd.x>30&&arrows.x>30);assert.ok(diagonal.x>15&&diagonal.y< -15);assert.ok(Math.hypot(diagonal.x,diagonal.y)<Math.max(wasd.x,arrows.x)*1.35,'diagonal speed stays normalized');

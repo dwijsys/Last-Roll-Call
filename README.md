@@ -26,7 +26,7 @@ Open **http://localhost:5173**. Vite proxies Socket.IO to port 3000. A local `.e
 
 ## Play
 
-1. From the main menu, choose **Create / Join Room**. Create a room and share its six-character code, or enter a friend's code. One to three friends can join on the same deployed URL. Local testing can use separate browser profiles or isolated contexts.
+1. From the main menu, choose **Play**. On your first visit, review or skip the device controls, then create a room and share its six-character code, or enter a friend's code. Controls can be reviewed from the title or Settings. One to three friends can join on the same deployed URL. Local testing can use separate browser profiles or isolated contexts.
 2. Review the story, objective, and device controls in the lobby. At least **two and no more than four real players** mark Ready. The host starts once every connected player is ready. There are no substitute bots or practice sessions.
 3. Follow the live **Next Step** objective and subtle direction marker. Inspect highlighted evidence and share discoveries automatically through the journal; then use terminals to make your own deductions.
 4. Gather supplies, manage stamina and light, hide in cabinets after escaping sight, and revive captured teammates at their last known location. All active players captured triggers a result and return to the existing lobby.
@@ -36,7 +36,7 @@ Localhost is reachable only on this computer. A phone on the same LAN can use yo
 | Desktop action | Control |
 |---|---|
 | Move / aim | WASD or arrows / mouse |
-| Interact / sprint / hide | E / Shift / Space |
+| Interact / sprint / hide | E / Shift / H |
 | Use first item / toggle light | Q / F |
 | Journal / map / settings | Tab / M / Esc |
 | Select, use, or drop a particular item | Bag button |
@@ -109,12 +109,15 @@ In a second terminal, with the production server still running:
 npm run test:browser
 npm run test:systems
 npm run test:polish
+npm run test:ui
 npm run profile -- current
 ```
 
 Browser tests use installed Chrome at `C:/Program Files/Google/Chrome/Application/chrome.exe`. Set `CHROME_PATH` for a different executable. The browser suites start isolated local servers and checkpoint stores. Screenshots and results are written to ignored `test-results/`. Build before running tests: integration checks verify the actual production HTML/assets as well as health and SPA fallback.
 
 See the [current polish results and limitations](docs/polish-validation.md), [verification history](docs/VERIFICATION.md), [art sources and generation](docs/ASSETS.md), and [architecture](docs/ARCHITECTURE.md).
+
+The [UI redesign report](docs/ui-redesign-validation.md) maps the supplied reference to the existing screens and records the responsive verification scope. `test:ui` writes screenshots to `test-results/ui/` using an isolated local server. There is no Store implementation in this checkout.
 
 ## Remaining release work
 

@@ -1,5 +1,7 @@
 # Gameplay polish verification — 27 October 2026
 
+The subsequent interface redesign is documented separately in [UI redesign verification — 28 October 2026](ui-redesign-validation.md). The results below describe the earlier gameplay polish pass.
+
 Changes were checked against `d002346`. The story, five chapters, randomized investigations, riddles, puzzle prerequisites, regrouping, narrated briefings, text chat, same-room replay, save format, and Render configuration are preserved. No production database or deployed service was accessed.
 
 ## Confirmed problems and corrections
